@@ -77,9 +77,14 @@
                         <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                         <span class="font-semibold text-[13px]">Pengajuan Cuti</span>
                     </a>
-                    <a href="{{ route('backend.mahasiswa.pembayaran.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 transition-colors">
-                        <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <a href="{{ route('backend.mahasiswa.pembayaran.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 transition-colors group">
+                        <svg class="w-5 h-5 text-slate-400 group-hover:text-emerald-700 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         <span class="font-semibold text-[13px]">Pembayaran</span>
+                        @if(!empty($billingReminder['has_tunggakan']))
+                            <span class="ml-auto inline-flex items-center justify-center px-2 py-0.5 text-[10px] font-bold leading-none text-white {{ $billingReminder['level'] === 'danger' ? 'bg-rose-600' : 'bg-amber-500' }} rounded-full shadow-xs animate-pulse" title="{{ $billingReminder['jumlah_item'] }} tagihan belum diselesaikan">
+                                {{ $billingReminder['jumlah_item'] }}
+                            </span>
+                        @endif
                     </a>
                     <a href="{{ route('mahasiswa.khs.index') }}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 transition-colors">
                         <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
@@ -129,11 +134,73 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
                 </button>
                 
-                <!-- Notifications -->
-                <button class="text-slate-400 hover:text-emerald-700 transition-colors relative">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
-                    <span class="absolute top-0 right-0 w-2 h-2 bg-red-500 border-2 border-white rounded-full"></span>
-                </button>
+                <!-- Notifications Dropdown -->
+                <div class="relative" x-data="{ notifOpen: false }">
+                    <button @click="notifOpen = !notifOpen" @click.away="notifOpen = false" class="text-slate-400 hover:text-emerald-700 transition-colors relative p-1.5 rounded-lg hover:bg-slate-50 focus:outline-none" title="Notifikasi Akademik">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+                        @if(!empty($billingReminder['has_tunggakan']))
+                            <span class="absolute top-1 right-1 flex h-2.5 w-2.5">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full {{ $billingReminder['level'] === 'danger' ? 'bg-rose-400' : 'bg-amber-400' }} opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2.5 w-2.5 {{ $billingReminder['level'] === 'danger' ? 'bg-rose-500' : 'bg-amber-500' }} border-2 border-white"></span>
+                            </span>
+                        @endif
+                    </button>
+
+                    <!-- Notification Dropdown Panel -->
+                    <div x-show="notifOpen" 
+                         x-transition:enter="transition ease-out duration-200"
+                         x-transition:enter-start="opacity-0 scale-95 translate-y-2"
+                         x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                         x-transition:leave="transition ease-in duration-150"
+                         x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                         x-transition:leave-end="opacity-0 scale-95 translate-y-2"
+                         class="absolute right-0 mt-3 w-80 sm:w-96 bg-white rounded-2xl shadow-xl border border-slate-100 py-3 z-50 text-left" style="display: none;">
+                        
+                        <div class="px-4 pb-3 border-b border-slate-100 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <h4 class="font-bold text-slate-800 text-sm">Notifikasi</h4>
+                                @if(!empty($billingReminder['has_tunggakan']))
+                                    <span class="px-2 py-0.5 text-[10px] font-bold rounded-full {{ $billingReminder['level'] === 'danger' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-amber-50 text-amber-700 border border-amber-200' }}">
+                                        {{ $billingReminder['jumlah_item'] }} Baru
+                                    </span>
+                                @endif
+                            </div>
+                            <a href="{{ route('backend.mahasiswa.pembayaran.index') }}" class="text-[11px] font-semibold text-emerald-600 hover:text-emerald-700">Lihat Pembayaran</a>
+                        </div>
+
+                        <div class="max-h-80 overflow-y-auto divide-y divide-slate-50 no-scrollbar">
+                            @if(!empty($billingReminder['has_tunggakan']))
+                                <a href="{{ route('backend.mahasiswa.pembayaran.index') }}" class="block p-4 hover:bg-slate-50/80 transition-colors group">
+                                    <div class="flex items-start gap-3">
+                                        <div class="shrink-0 p-2.5 rounded-xl {{ $billingReminder['level'] === 'danger' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700' }}">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <div class="flex items-center justify-between gap-1 mb-0.5">
+                                                <p class="text-xs font-bold text-slate-900 group-hover:text-emerald-700 transition-colors truncate">Tagihan Akademik Belum Lunas</p>
+                                                <span class="text-[9.5px] font-bold uppercase tracking-wider {{ $billingReminder['level'] === 'danger' ? 'text-rose-600' : 'text-amber-600' }}">Penting</span>
+                                            </div>
+                                            <p class="text-[11.5px] text-slate-600 leading-snug line-clamp-2">
+                                                Terdapat {{ $billingReminder['jumlah_item'] }} tagihan aktif (<span class="font-medium text-slate-800">{{ $billingReminder['daftar_nama_string'] }}</span>) total <strong class="text-slate-900">{{ $billingReminder['total_nominal_formatted'] }}</strong>.
+                                            </p>
+                                            <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 mt-2 group-hover:underline">
+                                                Bayar Sekarang →
+                                            </span>
+                                        </div>
+                                    </div>
+                                </a>
+                            @else
+                                <div class="p-6 text-center">
+                                    <div class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-2">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                    </div>
+                                    <p class="text-xs font-bold text-slate-800">Semua Tagihan Lunas</p>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">Tidak ada tunggakan atau tagihan tertunda saat ini.</p>
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                </div>
                 
                 <!-- Profile Dropdown -->
                 <div class="relative pl-4 lg:pl-6 border-l border-slate-200" x-data="{ profileOpen: false }">
@@ -254,6 +321,39 @@
                     </div>
                 </div>
 
+                <!-- Smart Billing Reminder (Pengingat Tunggakan Dinamis) -->
+                @if(!empty($billingReminder['has_tunggakan']))
+                <div class="rounded-2xl {{ $billingReminder['level'] === 'danger' ? 'bg-red-50/70 border-red-200/80 border-l-rose-600' : 'bg-amber-50/90 border-amber-200/80 border-l-amber-500' }} border border-l-4 p-4 sm:p-5 mb-8 shadow-xs dark:bg-slate-800/90 dark:border-slate-700 transition-all">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <!-- Bagian Kiri (Ikon & Teks) -->
+                        <div class="flex items-start sm:items-center gap-3.5">
+                            <div class="shrink-0 p-2.5 rounded-xl {{ $billingReminder['level'] === 'danger' ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' }}">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-tight">
+                                    Pemberitahuan Tagihan Akademik
+                                </h3>
+                                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
+                                    Terdapat <strong class="font-semibold text-slate-900 dark:text-white">{{ $billingReminder['jumlah_item'] }} tagihan aktif</strong> yang melewati batas waktu pembayaran (<span class="font-medium {{ $billingReminder['level'] === 'danger' ? 'text-rose-900 dark:text-rose-200' : 'text-amber-900 dark:text-amber-200' }}">{{ $billingReminder['daftar_nama_string'] }}</span>) dengan total keseluruhan <strong class="font-bold text-slate-900 dark:text-white">{{ $billingReminder['total_nominal_formatted'] }}</strong>. Mohon segera lakukan penyelesaian pembayaran.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Bagian Kanan (Tombol CTA) -->
+                        <div class="shrink-0 w-full sm:w-auto">
+                            <a href="{{ route('backend.mahasiswa.pembayaran.index') }}" 
+                               class="inline-flex items-center justify-center w-full sm:w-auto px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-medium text-sm transition shadow-sm whitespace-nowrap gap-2">
+                                <span>Cek & Bayar Tagihan</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                @endif
+
                 <!-- To-Do List Section -->
                 @if(isset($pendingTasks) && $pendingTasks > 0)
                 <div class="mb-8">
@@ -329,7 +429,12 @@
                                 <span class="font-bold text-[13px] text-slate-800 group-hover:text-emerald-700">Kartu Hasil Studi</span>
                             </a>
                             <!-- Pembayaran -->
-                            <a href="{{ route('backend.mahasiswa.pembayaran.index') }}" class="flex flex-col items-center p-5 rounded-[1.5rem] border border-slate-100 hover:border-emerald-200 hover:bg-emerald-50/50 hover:shadow-md transition-all group">
+                            <a href="{{ route('backend.mahasiswa.pembayaran.index') }}" class="flex flex-col items-center p-5 rounded-[1.5rem] border border-slate-100 hover:border-emerald-200 hover:bg-emerald-50/50 hover:shadow-md transition-all group relative">
+                                @if(!empty($billingReminder['has_tunggakan']))
+                                    <span class="absolute top-2.5 right-2.5 inline-flex items-center px-2 py-0.5 text-[9.5px] font-bold rounded-full {{ $billingReminder['level'] === 'danger' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800' }}">
+                                        {{ $billingReminder['jumlah_item'] }} Tagihan
+                                    </span>
+                                @endif
                                 <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center mb-4 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
                                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                                 </div>

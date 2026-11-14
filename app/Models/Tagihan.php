@@ -311,6 +311,150 @@ class Tagihan extends Model
         return null;
     }
 
+    /**
+     * Cek apakah tagihan ini sudah jatuh tempo atau masuk ke periode bulan berjalan/sebelumnya (Smart Reminder)
+     */
+    public function isOverdueOrCurrentMonth(): bool
+    {
+        // Tagihan yang sudah lunas, tidak ada sisa tagihan, atau berstatus historis dikecualikan
+        if ($this->is_historical || strtolower(trim((string)$this->status)) === 'lunas' || (float)$this->sisa_tagihan <= 0) {
+            return false;
+        }
+
+        $now = Carbon::now();
+        $currentYearMonth = $now->format('Y-m'); // e.g. "2026-11"
+
+        // 1. Jika tanggal jatuh tempo sudah lewat dari sekarang, otomatis terhitung tunggakan
+        if ($this->jatuh_tempo) {
+            $jt = Carbon::parse($this->jatuh_tempo)->endOfDay();
+            if ($jt->lte($now)) {
+                return true;
+            }
+        }
+
+        // 2. Deteksi periode bulan & tahun tagihan (khususnya SPP atau tagihan berperiode)
+        $extracted = self::extractMonthAndYear($this->nama_tagihan, $this->jatuh_tempo);
+        if ($extracted['month'] !== null) {
+            $billYear = $extracted['year'] ?? ($this->created_at ? (int)$this->created_at->year : (int)$now->year);
+            $billYearMonth = sprintf('%04d-%02d', $billYear, $extracted['month']);
+
+            // Periode bulan yang LEBIH AWAL dari bulan berjalan (< YYYY-MM) selalu masuk daftar tunggakan
+            if ($billYearMonth < $currentYearMonth) {
+                return true;
+            }
+
+            // Periode bulan SAMA DENGAN bulan berjalan (== YYYY-MM):
+            // Jika tagihan memiliki jatuh tempo spesifik, cek apakah sudah lewat.
+            // Jika tidak ada tanggal jatuh tempo atau tanggal jatuh tempo hari ini/lewat, masuk peringatan.
+            if ($billYearMonth === $currentYearMonth) {
+                if ($this->jatuh_tempo) {
+                    return Carbon::parse($this->jatuh_tempo)->endOfDay()->lte($now);
+                }
+                // Tagihan bulan berjalan tanpa jatuh_tempo spesifik: aktif diingatkan
+                return true;
+            }
+
+            // Periode bulan di MASA DEPAN (> YYYY-MM, misal Desember saat ini November):
+            // Belum masuk peringatan tunggakan
+            return false;
+        }
+
+        // 3. Untuk tagihan non-SPP tanpa nama bulan:
+        if ($this->jatuh_tempo) {
+            return Carbon::parse($this->jatuh_tempo)->endOfDay()->lte($now);
+        }
+
+        // Jika tanpa jatuh tempo, tagihan yang dibuat pada atau sebelum bulan ini masuk peringatan
+        if ($this->created_at) {
+            return $this->created_at->format('Y-m') <= $currentYearMonth;
+        }
+
+        return true;
+    }
+
+    /**
+     * Dapatkan data ringkasan Smart Billing Reminder untuk seorang mahasiswa
+     */
+    public static function getBillingReminderData($user = null): array
+    {
+        $user = $user ?: auth()->user();
+        if (!$user || $user->role !== 'mahasiswa') {
+            return [
+                'has_tunggakan' => false,
+                'total_nominal' => 0,
+                'total_nominal_formatted' => 'Rp 0',
+                'jumlah_item' => 0,
+                'daftar_tagihan' => collect(),
+                'daftar_nama' => [],
+                'daftar_nama_string' => '',
+                'level' => 'normal',
+            ];
+        }
+
+        // Ambil seluruh tagihan aktif milik mahasiswa yang belum lunas
+        $tagihans = self::where('user_id', $user->id)
+            ->where('is_historical', false)
+            ->whereNotIn('status', ['lunas', 'Lunas'])
+            ->where('sisa_tagihan', '>', 0)
+            ->orderBy('jatuh_tempo', 'asc')
+            ->orderBy('created_at', 'asc')
+            ->get();
+
+        $overdueItems = $tagihans->filter(function ($t) {
+            return $t->isOverdueOrCurrentMonth();
+        })->values();
+
+        $jumlahItem = $overdueItems->count();
+        $totalNominal = (float) $overdueItems->sum('sisa_tagihan');
+
+        $monthNamesId = [
+            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
+        ];
+
+        $daftarNama = [];
+        foreach ($overdueItems as $t) {
+            $extracted = self::extractMonthAndYear($t->nama_tagihan, $t->jatuh_tempo);
+            if ($extracted['is_spp'] && $extracted['month'] !== null) {
+                $mName = $monthNamesId[$extracted['month']] ?? 'Bulan ' . $extracted['month'];
+                $cleanName = "SPP {$mName}";
+            } else {
+                $cleanName = preg_replace('/\s*\(.*?\)\s*/', ' ', $t->nama_tagihan);
+                $cleanName = trim($cleanName);
+            }
+
+            if (!in_array($cleanName, $daftarNama)) {
+                $daftarNama[] = $cleanName;
+            }
+        }
+
+        $daftarNamaString = '';
+        if (count($daftarNama) > 0) {
+            if (count($daftarNama) <= 3) {
+                $daftarNamaString = implode(', ', $daftarNama);
+            } else {
+                $firstThree = array_slice($daftarNama, 0, 3);
+                $remaining = count($daftarNama) - 3;
+                $daftarNamaString = implode(', ', $firstThree) . ", dan {$remaining} tagihan lainnya";
+            }
+        }
+
+        $hasTunggakan = ($jumlahItem > 0 && $totalNominal > 0);
+        $level = $jumlahItem > 1 ? 'danger' : ($jumlahItem === 1 ? 'warning' : 'normal');
+
+        return [
+            'has_tunggakan' => $hasTunggakan,
+            'total_nominal' => $totalNominal,
+            'total_nominal_formatted' => 'Rp ' . number_format($totalNominal, 0, ',', '.'),
+            'jumlah_item' => $jumlahItem,
+            'daftar_tagihan' => $overdueItems,
+            'daftar_nama' => $daftarNama,
+            'daftar_nama_string' => $daftarNamaString,
+            'level' => $level,
+        ];
+    }
+
     protected static function booted()
     {
         static::deleting(function ($tagihan) {

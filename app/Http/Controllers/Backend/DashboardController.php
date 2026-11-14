@@ -113,6 +113,8 @@ class DashboardController extends Controller
                         ->take(5)
                         ->get();
 
+        $billingReminder = \App\Models\Tagihan::getBillingReminderData($user);
+
         return view('backend.mahasiswa.dashboard', compact(
             'enrolledSchedules', 
             'totalSKS', 
@@ -120,7 +122,8 @@ class DashboardController extends Controller
             'jadwalHariIni',
             'pendingTasks',
             'pendingAssignments',
-            'announcements'
+            'announcements',
+            'billingReminder'
         ));
     }
 

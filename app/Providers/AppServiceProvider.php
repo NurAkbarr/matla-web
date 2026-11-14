@@ -5,12 +5,14 @@ namespace App\Providers;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\View;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Google\Client as GoogleClient;
 use Google\Service\Drive as GoogleDrive;
 use Masbug\Flysystem\GoogleDriveAdapter;
 use League\Flysystem\Filesystem;
+use App\Models\Tagihan;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -77,6 +79,28 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(5)->by($request->ip())->response(function (Request $request, array $headers) {
                 return back()->with('error', 'Terlalu banyak percobaan login. Keamanan mendeteksi aktivitas mencurigakan, silakan tunggu 1 menit.');
             });
+        });
+
+        // View Composer for Mahasiswa Smart Billing Reminder
+        View::composer([
+            'backend.mahasiswa.*',
+            'mahasiswa.*',
+            'partials.mobile-bottom-nav',
+        ], function ($view) {
+            if (auth()->check() && auth()->user()->role === 'mahasiswa') {
+                $view->with('billingReminder', Tagihan::getBillingReminderData(auth()->user()));
+            } else {
+                $view->with('billingReminder', [
+                    'has_tunggakan' => false,
+                    'total_nominal' => 0,
+                    'total_nominal_formatted' => 'Rp 0',
+                    'jumlah_item' => 0,
+                    'daftar_tagihan' => collect(),
+                    'daftar_nama' => [],
+                    'daftar_nama_string' => '',
+                    'level' => 'normal',
+                ]);
+            }
         });
     }
 }
