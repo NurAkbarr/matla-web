@@ -873,6 +873,10 @@
         return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
     }
 
+    function recalculateAll() {
+        recalculateSummaryTotals();
+    }
+
     function recalculateSummaryTotals() {
         var rows = document.querySelectorAll('.mhs-row');
         if (!rows.length) return;
@@ -1195,7 +1199,7 @@
                 if (data.row) {
                     updateRowStats(userId, data.row);
                 }
-                recalculateAll();
+                recalculateSummaryTotals();
             } else {
                 showToast(data.message || 'Terjadi kesalahan.', false);
             }
@@ -1257,7 +1261,7 @@
                 if (data.row) {
                     updateRowStats(userId, data.row);
                 }
-                recalculateAll();
+                recalculateSummaryTotals();
             } else {
                 showToast(data.message || 'Terjadi kesalahan.', false);
             }
