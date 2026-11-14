@@ -202,7 +202,7 @@ class PembayaranController extends Controller
             ->findOrFail($id);
 
         $pdf = Pdf::loadView('mahasiswa.pembayaran.kwitansi', compact('pembayaran'));
-        $safeKwitansiNo = str_replace('/', '-', $pembayaran->kwitansi);
+        $safeKwitansiNo = str_replace(['/', '\\'], '-', $pembayaran->kwitansi);
         return $pdf->download('Kwitansi_Pembayaran_' . $safeKwitansiNo . '.pdf');
     }
 

@@ -53,6 +53,7 @@ class PmbStatusController extends Controller
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pmb.loa', compact('registration'))
                   ->setPaper('a4', 'portrait');
 
-        return $pdf->download('LoA_Matla_' . $registration->registration_code . '.pdf');
+        $safeCode = preg_replace('/[^A-Za-z0-9_-]/', '-', $registration->registration_code);
+        return $pdf->download('LoA_Matla_' . $safeCode . '.pdf');
     }
 }

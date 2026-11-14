@@ -127,9 +127,10 @@ class VerifikasiPembayaranController extends Controller
                 
                 $angkatan = $pembayaran->user->angkatan ?? 'Tanpa Angkatan';
                 $nama = preg_replace('/[^A-Za-z0-9 ]/', '', $pembayaran->user->name ?? 'Unknown');
+                $safeKwitansiNo = str_replace(['/', '\\'], '-', $kwitansiNo);
                 
-                // Path di dalam Google Drive: Kwitansi_Pembayaran / 2022 / Mhsasep / Kwitansi-INV-....pdf
-                $drivePath = "Kwitansi_Pembayaran/{$angkatan}/{$nama}/Kwitansi_{$kwitansiNo}.pdf";
+                // Path di dalam Google Drive: Kwitansi_Pembayaran / 2022 / Mhsasep / Kwitansi_INV-....pdf
+                $drivePath = "Kwitansi_Pembayaran/{$angkatan}/{$nama}/Kwitansi_{$safeKwitansiNo}.pdf";
                 
                 // 1. Coba upload ke Google Drive Keuangan
                 try {
@@ -143,7 +144,7 @@ class VerifikasiPembayaranController extends Controller
 
                 // 3. Simpan juga salinan lokal sebagai cadangan
                 try {
-                    Storage::disk('public')->put("kwitansi/Kwitansi_{$kwitansiNo}.pdf", $pdf->output());
+                    Storage::disk('public')->put("kwitansi/Kwitansi_{$safeKwitansiNo}.pdf", $pdf->output());
                 } catch (\Exception $eLocal) {
                     // Ignore local storage error
                 }
@@ -343,14 +344,25 @@ class VerifikasiPembayaranController extends Controller
         $angkatan = $pembayaran->user->angkatan ?? 'Tanpa Angkatan';
         $nama = preg_replace('/[^A-Za-z0-9 ]/', '', $pembayaran->user->name ?? 'Unknown');
         $kwitansiNo = $pembayaran->kwitansi;
+        $safeKwitansiNo = str_replace(['/', '\\'], '-', $kwitansiNo);
         
-        $drivePath = "Kwitansi_Pembayaran/{$angkatan}/{$nama}/Kwitansi_{$kwitansiNo}.pdf";
+        $drivePath = "Kwitansi_Pembayaran/{$angkatan}/{$nama}/Kwitansi_{$safeKwitansiNo}.pdf";
+        $legacyDrivePath = "Kwitansi_Pembayaran/{$angkatan}/{$nama}/Kwitansi_{$kwitansiNo}.pdf";
         $mainDrivePath = "Keuangan/{$drivePath}";
+        $mainLegacyDrivePath = "Keuangan/{$legacyDrivePath}";
         
         // 1. Coba ambil URL dari Google Drive Keuangan
         try {
             if (Storage::disk('google_keuangan')->exists($drivePath)) {
                 $url = Storage::disk('google_keuangan')->url($drivePath);
+                if ($url) {
+                    if (preg_match('/id=([a-zA-Z0-9_-]+)/', $url, $m)) {
+                        $url = "https://drive.google.com/file/d/{$m[1]}/view";
+                    }
+                    return redirect()->away($url);
+                }
+            } elseif (Storage::disk('google_keuangan')->exists($legacyDrivePath)) {
+                $url = Storage::disk('google_keuangan')->url($legacyDrivePath);
                 if ($url) {
                     if (preg_match('/id=([a-zA-Z0-9_-]+)/', $url, $m)) {
                         $url = "https://drive.google.com/file/d/{$m[1]}/view";
@@ -372,6 +384,14 @@ class VerifikasiPembayaranController extends Controller
                     }
                     return redirect()->away($url);
                 }
+            } elseif (Storage::disk('google')->exists($mainLegacyDrivePath)) {
+                $url = Storage::disk('google')->url($mainLegacyDrivePath);
+                if ($url) {
+                    if (preg_match('/id=([a-zA-Z0-9_-]+)/', $url, $m)) {
+                        $url = "https://drive.google.com/file/d/{$m[1]}/view";
+                    }
+                    return redirect()->away($url);
+                }
             }
         } catch (\Exception $e) {
             // Lanjut ke fallback
@@ -379,7 +399,7 @@ class VerifikasiPembayaranController extends Controller
 
         // 3. Fallback: jika di drive belum ada, stream/tampilkan langsung PDF kwitansi
         $pdf = Pdf::loadView('mahasiswa.pembayaran.kwitansi', compact('pembayaran'));
-        return $pdf->stream("Kwitansi_{$kwitansiNo}.pdf");
+        return $pdf->stream("Kwitansi_{$safeKwitansiNo}.pdf");
     }
 
     public function lihatBukti($id)
