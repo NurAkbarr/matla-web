@@ -21,20 +21,23 @@ class PemasukanPengeluaranController extends Controller
     {
         Carbon::setLocale('id');
 
-        // Ringkasan Arus Kas Hari Ini
+        // Ringkasan Arus Kas Hari Ini (Hanya transaksi aktif / non-historis)
         $today = Carbon::today();
         $todayMasuk = (float) TransaksiKeuangan::where('status', 'verified')
+            ->where('is_historical', false)
             ->where('jenis_transaksi', 'masuk')
             ->whereDate('tanggal_transaksi', $today)
             ->sum('nominal');
 
         $todayKeluar = (float) TransaksiKeuangan::where('status', 'verified')
+            ->where('is_historical', false)
             ->where('jenis_transaksi', 'keluar')
             ->whereDate('tanggal_transaksi', $today)
             ->sum('nominal');
 
         $todayNet = $todayMasuk - $todayKeluar;
         $countToday = TransaksiKeuangan::where('status', 'verified')
+            ->where('is_historical', false)
             ->whereDate('tanggal_transaksi', $today)
             ->count();
 
@@ -43,8 +46,8 @@ class PemasukanPengeluaranController extends Controller
             ->orderBy('nama_kategori', 'asc')
             ->get();
 
-        // Query riwayat transaksi singkat (dapat difilter pencarian dan jenis)
-        $query = TransaksiKeuangan::with(['user'])->where('status', 'verified');
+        // Query riwayat transaksi singkat (dapat difilter pencarian dan jenis, hanya transaksi aktif kas)
+        $query = TransaksiKeuangan::with(['user'])->where('status', 'verified')->where('is_historical', false);
 
         if ($request->filled('search')) {
             $search = trim($request->input('search'));

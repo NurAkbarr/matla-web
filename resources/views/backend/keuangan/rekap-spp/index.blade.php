@@ -318,9 +318,9 @@
                                         {{-- 1. Status LUNAS --}}
                                         <div class="flex flex-col items-center justify-center gap-1">
                                             <button type="button" 
-                                                    onclick="openModalHistoris({{ $item['id'] }}, '{{ addslashes($item['nama']) }}', '{{ $item['nim'] }}', '{{ $m['key'] }}', '{{ $m['nama'] }} {{ $m['year'] }}', {{ $item['nominal_spp'] }}, {{ (float)$m['nominal_bayar'] }}, {{ (float)$m['nominal_tunggakan'] }}, true, false, {{ !empty($m['is_historis']) ? 'true' : 'false' }})"
+                                                    onclick="openModalHistoris({{ $item['id'] }}, '{{ addslashes($item['nama']) }}', '{{ $item['nim'] }}', '{{ $m['key'] }}', '{{ $m['nama'] }} {{ $m['year'] }}', {{ $item['nominal_spp'] }}, {{ (float)$m['nominal_bayar'] }}, {{ (float)$m['nominal_tunggakan'] }}, true, false, {{ !empty($m['is_historis']) ? 'true' : 'false' }}, {{ !empty($m['is_pre_cutoff']) ? 'true' : 'false' }}, false)"
                                                     class="inline-flex items-center gap-1 px-2 py-0.5 rounded-[var(--radius-xs)] bg-[var(--primary-50)] text-[var(--primary-700)] border border-[var(--primary-300)] text-[10.5px] font-bold hover:bg-[var(--primary-100)] transition cursor-pointer shadow-xs"
-                                                    title="{{ !empty($m['is_historis']) ? 'Lunas Historis (Rp ' . number_format($m['nominal_bayar'], 0, ',', '.') . '). Klik untuk kelola / batalkan.' : 'Lunas Terverifikasi Bank (Rp ' . number_format($m['nominal_bayar'], 0, ',', '.') . ').' }}">
+                                                    title="{{ !empty($m['is_historis']) ? 'Lunas Historis (Rp ' . number_format($m['nominal_bayar'], 0, ',', '.') . '). Klik untuk kelola / ubah.' : 'Lunas Terverifikasi Bank (Rp ' . number_format($m['nominal_bayar'], 0, ',', '.') . ').' }}">
                                                 <span>✔ Lunas</span>
                                                 @if(!empty($m['is_historis']))
                                                     <span class="text-[9px] px-1 bg-[var(--secondary-100)] text-[var(--secondary-800)] rounded-[2px] font-semibold">Hist</span>
@@ -343,7 +343,7 @@
                                         {{-- 2. Status PEMBAYARAN SEBAGIAN (Cicilan) --}}
                                         <div class="flex flex-col items-center justify-center gap-1">
                                             <button type="button" 
-                                                    onclick="openModalHistoris({{ $item['id'] }}, '{{ addslashes($item['nama']) }}', '{{ $item['nim'] }}', '{{ $m['key'] }}', '{{ $m['nama'] }} {{ $m['year'] }}', {{ $item['nominal_spp'] }}, {{ (float)$m['nominal_bayar'] }}, {{ (float)$m['nominal_tunggakan'] }}, false, true, {{ !empty($m['is_historis']) ? 'true' : 'false' }})"
+                                                    onclick="openModalHistoris({{ $item['id'] }}, '{{ addslashes($item['nama']) }}', '{{ $item['nim'] }}', '{{ $m['key'] }}', '{{ $m['nama'] }} {{ $m['year'] }}', {{ $item['nominal_spp'] }}, {{ (float)$m['nominal_bayar'] }}, {{ (float)$m['nominal_tunggakan'] }}, false, true, {{ !empty($m['is_historis']) ? 'true' : 'false' }}, {{ !empty($m['is_pre_cutoff']) ? 'true' : 'false' }}, false)"
                                                     class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[var(--radius-xs)] bg-amber-50 text-amber-800 dark:text-amber-300 border border-amber-300 text-[10px] font-bold hover:bg-amber-100 transition cursor-pointer shadow-xs"
                                                     title="Sebagian: Terbayar Rp {{ number_format($m['nominal_bayar'], 0, ',', '.') }} dari Rp {{ number_format($m['nominal_tagihan'], 0, ',', '.') }} (Kurang: Rp {{ number_format($m['nominal_tunggakan'], 0, ',', '.') }}). Klik untuk edit / bayar sisa.">
                                                 <span>◐ {{ number_format($m['nominal_bayar'] / 1000, 0) }}k</span>
@@ -372,13 +372,34 @@
                                                 Verifikasi
                                             </a>
                                         </div>
-                                    @else
-                                        {{-- 4. Status BELUM LUNAS / TUNGGAKAN AKTIF (Interaktif) --}}
+                                    @elseif(!empty($m['is_tunggakan_aktif']))
+                                        {{-- 4. Status TUNGGAKAN AKTIF PRA-CUTOFF (Opsi B) --}}
                                         <div class="flex flex-col items-center justify-center">
                                             <button type="button" 
-                                                    onclick="openModalHistoris({{ $item['id'] }}, '{{ addslashes($item['nama']) }}', '{{ $item['nim'] }}', '{{ $m['key'] }}', '{{ $m['nama'] }} {{ $m['year'] }}', {{ $item['nominal_spp'] }}, 0, {{ $item['nominal_spp'] }}, false, false, false)"
+                                                    onclick="openModalHistoris({{ $item['id'] }}, '{{ addslashes($item['nama']) }}', '{{ $item['nim'] }}', '{{ $m['key'] }}', '{{ $m['nama'] }} {{ $m['year'] }}', {{ $item['nominal_spp'] }}, 0, {{ (float)$m['nominal_tunggakan'] }}, false, false, false, true, true)"
+                                                    class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[var(--radius-xs)] bg-rose-50 text-rose-700 dark:text-rose-300 border border-rose-300 text-[10px] font-bold hover:bg-rose-100 transition cursor-pointer shadow-xs"
+                                                    title="Tunggakan Aktif Pra-Cutoff: Rp {{ number_format($m['nominal_tunggakan'], 0, ',', '.') }}. Klik untuk kelola / ubah ke Lunas Historis.">
+                                                <span>! Tgk Aktif</span>
+                                            </button>
+                                        </div>
+                                    @elseif(!empty($m['is_unconfigured']))
+                                        {{-- 5. Status PRA-CUTOFF BELUM DIATUR (Juli - Oktober 2026: Tanpa Minus Otomatis) --}}
+                                        <div class="flex flex-col items-center justify-center">
+                                            <button type="button" 
+                                                    onclick="openModalHistoris({{ $item['id'] }}, '{{ addslashes($item['nama']) }}', '{{ $item['nim'] }}', '{{ $m['key'] }}', '{{ $m['nama'] }} {{ $m['year'] }}', {{ $item['nominal_spp'] }}, 0, 0, false, false, false, true, false)"
+                                                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-[var(--radius-xs)] bg-slate-100 dark:bg-zinc-800 hover:bg-[var(--primary-50)] text-slate-600 dark:text-slate-300 hover:text-[var(--primary-700)] border border-slate-200 dark:border-zinc-700 hover:border-[var(--primary-300)] text-[10.5px] font-semibold transition cursor-pointer group"
+                                                    title="Periode Pra-Cutoff (Sebelum Nov 2026). Klik untuk memilih Opsi A (Lunas Historis) atau Opsi B (Tunggakan Aktif).">
+                                                <span class="text-[9px] font-bold text-slate-400 group-hover:text-[var(--primary-600)]">+</span>
+                                                <span>Atur</span>
+                                            </button>
+                                        </div>
+                                    @else
+                                        {{-- 6. Status BULAN BERJALAN BELUM LUNAS (November - Desember 2026 dst.) --}}
+                                        <div class="flex flex-col items-center justify-center">
+                                            <button type="button" 
+                                                    onclick="openModalHistoris({{ $item['id'] }}, '{{ addslashes($item['nama']) }}', '{{ $item['nim'] }}', '{{ $m['key'] }}', '{{ $m['nama'] }} {{ $m['year'] }}', {{ $item['nominal_spp'] }}, 0, {{ $item['nominal_spp'] }}, false, false, false, false, false)"
                                                     class="inline-flex items-center gap-1 px-2.5 py-1 rounded-[var(--radius-xs)] text-[var(--text-muted)] hover:text-[var(--primary-700)] hover:bg-[var(--primary-50)] border border-transparent hover:border-[var(--primary-200)] cursor-pointer transition text-xs font-semibold group"
-                                                    title="Klik untuk memasukkan nominal pembayaran historis (lunas atau cicilan/sebagian)">
+                                                    title="Bulan berjalan belum lunas. Klik untuk mencatat pembayaran.">
                                                 <span class="text-xs group-hover:scale-125 transition-transform font-bold text-slate-300 dark:text-zinc-600 group-hover:text-[var(--primary-600)]">+</span>
                                                 <span class="text-[10.5px]">-</span>
                                             </button>
@@ -502,7 +523,7 @@
 
 </div>
 
-{{-- Modal Input / Edit Pembayaran Historis SPP --}}
+{{-- Modal Input / Edit Pembayaran SPP (Mendukung Aturan Cut-off Pra-November 2026) --}}
 <div id="modalHistoris" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-historis-title" role="dialog" aria-modal="true">
     <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="closeHistorisModal()"></div>
 
@@ -512,6 +533,7 @@
                 <input type="hidden" id="hist_user_id" name="user_id">
                 <input type="hidden" id="hist_month_key" name="month_key">
                 <input type="hidden" id="hist_nominal_spp" name="nominal_spp">
+                <input type="hidden" id="hist_selected_mode" value="lunas_historis">
 
                 {{-- Header --}}
                 <div class="px-5 py-4 border-b border-[var(--border)] flex items-center justify-between bg-[var(--bg-page)]">
@@ -522,7 +544,7 @@
                             </svg>
                         </div>
                         <div>
-                            <h3 class="text-sm font-bold font-display text-[var(--text-heading)]" id="hist_modal_title">Input Pembayaran SPP Historis</h3>
+                            <h3 class="text-sm font-bold font-display text-[var(--text-heading)]" id="hist_modal_title">Pengaturan SPP Mahasiswa</h3>
                             <p class="text-[11px] text-[var(--text-muted)]" id="hist_mhs_info">Mahasiswa • Bulan</p>
                         </div>
                     </div>
@@ -535,18 +557,18 @@
 
                 {{-- Body --}}
                 <div class="p-5 space-y-4">
-                    {{-- Warning jika pembayaran bank non-historis --}}
+                    {{-- Warning jika pembayaran bank terverifikasi resmi --}}
                     <div id="hist_bank_warning" class="hidden p-3 bg-blue-50 border border-blue-200 rounded-[var(--radius-xs)] text-xs text-blue-800 space-y-1">
                         <p class="font-bold flex items-center gap-1.5">
                             <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                             Pembayaran Terverifikasi Bank
                         </p>
                         <p class="text-[11px] leading-relaxed">
-                            Data pembayaran ini diverifikasi melalui bukti transfer mahasiswa. Anda dapat melihat kuitansi resmi atau mengelola verifikasi langsung melalui menu Verifikasi Pembayaran.
+                            Data pembayaran ini diverifikasi melalui bukti transfer mahasiswa di portal. Anda dapat mengunduh kuitansi resmi atau mengelola verifikasi langsung melalui menu Verifikasi Pembayaran.
                         </p>
                     </div>
 
-                    {{-- Ringkasan Tagihan SPP Bulan Ini --}}
+                    {{-- Ringkasan Tarif SPP --}}
                     <div class="grid grid-cols-2 gap-3 p-3 bg-[var(--bg-page)] border border-[var(--border)] rounded-[var(--radius-xs)] text-xs">
                         <div>
                             <span class="text-[11px] text-[var(--text-muted)] block">Tarif SPP Bulan Ini:</span>
@@ -558,57 +580,165 @@
                         </div>
                     </div>
 
-                    {{-- Input Nominal Terbayar --}}
-                    <div id="hist_input_group">
-                        <label for="hist_nominal" class="block text-xs font-semibold text-[var(--text-heading)] mb-1">
-                            Nominal yang Dibayarkan (Rp) <span class="text-rose-500">*</span>
-                        </label>
-                        <div class="relative">
-                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-xs font-bold text-[var(--text-muted)]">Rp</span>
-                            <input type="number" 
-                                   id="hist_nominal" 
-                                   name="nominal" 
-                                   min="1000" 
-                                   step="1000"
-                                   placeholder="0"
-                                   oninput="updateHistCalculation()"
-                                   required 
-                                   class="w-full pl-9 pr-3 py-2 bg-[var(--surface)] border border-[var(--border)] rounded-[var(--radius-xs)] text-sm font-semibold text-[var(--text-body)] focus:outline-none focus:border-[var(--primary-700)]">
+                    {{-- ========================================================================= --}}
+                    {{-- SECTION 1: KHUSUS BULAN PRA-CUT-OFF (Juli - Oktober 2026)                --}}
+                    {{-- ========================================================================= --}}
+                    <div id="hist_section_cutoff" class="space-y-3.5">
+                        <div class="p-3 bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800 rounded-[var(--radius-xs)] text-xs text-emerald-900 dark:text-emerald-200 space-y-1">
+                            <p class="font-bold flex items-center gap-1.5 text-[var(--primary-700)]">
+                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                Aturan Khusus Pra-Cutoff (Sebelum November 2026)
+                            </p>
+                            <p class="text-[11px] leading-relaxed">
+                                Sistem digital MATLA aktif mulai November 2026. Pilih mode pencatatan untuk periode masa lalu ini agar data keuangan tetap akurat:
+                            </p>
                         </div>
 
-                        {{-- Preset Buttons --}}
-                        <div class="flex items-center gap-2 mt-2" id="hist_preset_buttons">
-                            <button type="button" onclick="setHistNominalPercent(1.0)" class="px-2.5 py-1 text-[11px] font-semibold rounded-[var(--radius-xs)] bg-[var(--primary-50)] text-[var(--primary-700)] border border-[var(--primary-200)] hover:bg-[var(--primary-100)] transition cursor-pointer">
-                                100% (Lunas Penuh)
-                            </button>
-                            <button type="button" onclick="setHistNominalPercent(0.5)" class="px-2.5 py-1 text-[11px] font-semibold rounded-[var(--radius-xs)] bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition cursor-pointer">
-                                50% (Cicilan)
-                            </button>
-                            <button type="button" onclick="setHistNominalPercent(0.25)" class="px-2.5 py-1 text-[11px] font-semibold rounded-[var(--radius-xs)] bg-slate-100 dark:bg-zinc-800 text-[var(--text-body)] border border-[var(--border)] hover:bg-slate-200 transition cursor-pointer">
-                                25% (Cicilan)
-                            </button>
+                        {{-- 2 Mode Cards (Opsi A vs Opsi B) --}}
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            {{-- Card Opsi A --}}
+                            <div id="card_mode_a" 
+                                 onclick="selectCutoffMode('lunas_historis')"
+                                 class="p-3 rounded-[var(--radius-xs)] border-2 border-[var(--primary-500)] bg-[var(--primary-50)]/40 cursor-pointer transition flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between mb-1">
+                                        <span class="text-xs font-bold text-[var(--primary-700)]">Opsi A: Lunas Historis</span>
+                                        <span class="w-3.5 h-3.5 rounded-full bg-[var(--primary-600)] flex items-center justify-center text-[9px] text-white font-bold" id="dot_mode_a">✓</span>
+                                    </div>
+                                    <p class="text-[10.5px] text-[var(--text-body)] leading-relaxed">
+                                        Mahasiswa sudah lunas di masa lalu.
+                                    </p>
+                                </div>
+                                <ul class="text-[10px] text-[var(--text-muted)] mt-2 space-y-0.5 border-t border-[var(--border)] pt-1.5">
+                                    <li>✔ Tagihan SPP lunas (tidak minus)</li>
+                                    <li>✔ Kwitansi resmi tetap terbit</li>
+                                    <li class="font-semibold text-slate-500">✖ Tidak menambah saldo kas</li>
+                                </ul>
+                            </div>
+
+                            {{-- Card Opsi B --}}
+                            <div id="card_mode_b" 
+                                 onclick="selectCutoffMode('tunggakan_aktif')"
+                                 class="p-3 rounded-[var(--radius-xs)] border border-[var(--border)] hover:border-amber-400 bg-[var(--surface)] cursor-pointer transition flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between mb-1">
+                                        <span class="text-xs font-bold text-[var(--text-heading)]">Opsi B: Tunggakan / Cicil</span>
+                                        <span class="w-3.5 h-3.5 rounded-full border border-slate-300 flex items-center justify-center text-[9px]" id="dot_mode_b"></span>
+                                    </div>
+                                    <p class="text-[10.5px] text-[var(--text-muted)] leading-relaxed">
+                                        Mahasiswa menunggak / masih nyicil.
+                                    </p>
+                                </div>
+                                <ul class="text-[10px] text-[var(--text-muted)] mt-2 space-y-0.5 border-t border-[var(--border)] pt-1.5">
+                                    <li>✔ Cicilan masa lalu dicatat historis</li>
+                                    <li>✔ Sisa diterbitkan jadi Tagihan Aktif</li>
+                                    <li class="font-semibold text-amber-700">✔ Masuk kas saat dibayar nanti</li>
+                                </ul>
+                            </div>
                         </div>
 
-                        {{-- Realtime Calculation Preview --}}
-                        <div class="mt-3 p-2.5 rounded-[var(--radius-xs)] border border-[var(--border)] bg-[var(--surface)] text-xs" id="hist_calc_box">
+                        {{-- Panel Detail Opsi A --}}
+                        <div id="panel_mode_a" class="p-3 bg-[var(--bg-page)] border border-[var(--border)] rounded-[var(--radius-xs)] text-xs space-y-1.5">
                             <div class="flex items-center justify-between">
-                                <span class="text-[var(--text-muted)]">Status Setelah Input:</span>
-                                <span id="hist_calc_badge" class="font-bold"></span>
+                                <span class="text-[var(--text-muted)]">Status Setelah Disimpan:</span>
+                                <span class="font-bold text-emerald-600">✔ Lunas Historis (100%)</span>
                             </div>
-                            <div class="flex items-center justify-between mt-1 text-[11px]">
-                                <span class="text-[var(--text-muted)]">Sisa Tunggakan Bulan Ini:</span>
-                                <span id="hist_calc_sisa" class="font-bold text-[var(--text-heading)]">Rp 0</span>
+                            <div class="flex items-center justify-between">
+                                <span class="text-[var(--text-muted)]">Kwitansi Pembayaran:</span>
+                                <span class="font-semibold text-[var(--text-heading)]">Diterbitkan Otomatis</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-[var(--text-muted)]">Pengaruh ke Kas Berjalan:</span>
+                                <span class="font-semibold text-slate-500">Rp 0 (Uang sudah di masa lalu)</span>
                             </div>
                         </div>
 
-                        <p class="text-[10px] text-[var(--text-muted)] mt-2 leading-relaxed">
-                            Pencatatan ini akan otomatis masuk ke <strong>Buku Kas (Riwayat Transaksi)</strong> bertanggal awal bulan terkait dan menerbitkan kuitansi pembayaran.
-                        </p>
+                        {{-- Panel Detail Opsi B --}}
+                        <div id="panel_mode_b" class="hidden p-3 bg-[var(--bg-page)] border border-[var(--border)] rounded-[var(--radius-xs)] space-y-2.5 text-xs">
+                            <div>
+                                <label for="hist_nominal_cicil_past" class="block font-semibold text-[var(--text-heading)] mb-1">
+                                    Nominal yang Sudah Dicicil di Masa Lalu (Rp)
+                                </label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-xs font-bold text-[var(--text-muted)]">Rp</span>
+                                    <input type="number" 
+                                           id="hist_nominal_cicil_past" 
+                                           min="0" 
+                                           step="1000"
+                                           placeholder="0"
+                                           value="0"
+                                           oninput="updateModeBCalculation()"
+                                           class="w-full pl-9 pr-3 py-1.5 bg-[var(--surface)] border border-[var(--border)] rounded-[var(--radius-xs)] text-sm font-semibold text-[var(--text-body)] focus:outline-none focus:border-[var(--primary-700)]">
+                                </div>
+                                <div class="flex items-center gap-1.5 mt-1.5">
+                                    <button type="button" onclick="setModeBCicilPercent(0)" class="px-2 py-0.5 text-[10.5px] font-semibold rounded-[var(--radius-xs)] bg-slate-100 hover:bg-slate-200 border border-[var(--border)] text-[var(--text-body)]">
+                                        Rp 0 (Belum Bayar)
+                                    </button>
+                                    <button type="button" onclick="setModeBCicilPercent(0.5)" class="px-2 py-0.5 text-[10.5px] font-semibold rounded-[var(--radius-xs)] bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800">
+                                        50% Cicilan
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="p-2.5 rounded-[var(--radius-xs)] border border-amber-300 bg-amber-50/80 text-amber-900 space-y-1">
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="text-amber-800">Sisa Tunggakan Aktif Diterbitkan:</span>
+                                    <span class="font-bold text-sm text-amber-900" id="mode_b_sisa_display">Rp 300.000</span>
+                                </div>
+                                <p class="text-[10px] text-amber-700 leading-normal">
+                                    Sisa ini akan aktif di portal mahasiswa dan <strong>WAJIB menambah Saldo Kas Utama</strong> ketika dilunasi sekarang.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- ========================================================================= --}}
+                    {{-- SECTION 2: KHUSUS BULAN BERJALAN (November 2026 ke atas)                  --}}
+                    {{-- ========================================================================= --}}
+                    <div id="hist_section_running" class="hidden space-y-3">
+                        <div>
+                            <label for="hist_nominal" class="block text-xs font-semibold text-[var(--text-heading)] mb-1">
+                                Nominal Pembayaran Kas (Rp) <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-xs font-bold text-[var(--text-muted)]">Rp</span>
+                                <input type="number" 
+                                       id="hist_nominal" 
+                                       name="nominal" 
+                                       min="1000" 
+                                       step="1000"
+                                       placeholder="0"
+                                       oninput="updateHistCalculation()"
+                                       class="w-full pl-9 pr-3 py-2 bg-[var(--surface)] border border-[var(--border)] rounded-[var(--radius-xs)] text-sm font-semibold text-[var(--text-body)] focus:outline-none focus:border-[var(--primary-700)]">
+                            </div>
+
+                            {{-- Preset Buttons --}}
+                            <div class="flex items-center gap-2 mt-2">
+                                <button type="button" onclick="setHistNominalPercent(1.0)" class="px-2.5 py-1 text-[11px] font-semibold rounded-[var(--radius-xs)] bg-[var(--primary-50)] text-[var(--primary-700)] border border-[var(--primary-200)] hover:bg-[var(--primary-100)] transition cursor-pointer">
+                                    100% (Lunas Penuh)
+                                </button>
+                                <button type="button" onclick="setHistNominalPercent(0.5)" class="px-2.5 py-1 text-[11px] font-semibold rounded-[var(--radius-xs)] bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition cursor-pointer">
+                                    50% (Cicilan)
+                                </button>
+                            </div>
+
+                            {{-- Realtime Calculation Preview --}}
+                            <div class="mt-3 p-2.5 rounded-[var(--radius-xs)] border border-[var(--border)] bg-[var(--surface)] text-xs" id="hist_calc_box">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[var(--text-muted)]">Status Setelah Input:</span>
+                                    <span id="hist_calc_badge" class="font-bold"></span>
+                                </div>
+                                <div class="flex items-center justify-between mt-1 text-[11px]">
+                                    <span class="text-[var(--text-muted)]">Sisa Tunggakan Bulan Ini:</span>
+                                    <span id="hist_calc_sisa" class="font-bold text-[var(--text-heading)]">Rp 0</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
                 {{-- Footer --}}
-                <div class="px-5 py-3 border-t border-[var(--border)] bg-[var(--bg-page)] flex items-center justify-between">
+                <div class="px-5 py-3 border-t border-[var(--border)] bg-[var(--bg-page)] flex items-center justify-between flex-wrap gap-2">
                     <button type="button" 
                             id="btnHapusHistoris"
                             onclick="deleteHistoris()" 
@@ -616,7 +746,7 @@
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                         </svg>
-                        <span>Batalkan Pembayaran</span>
+                        <span id="btnHapusHistorisLabel">Reset ke Belum Diatur</span>
                     </button>
                     <div class="flex items-center gap-2 ml-auto">
                         <button type="button" onclick="closeHistorisModal()" class="px-3.5 py-2 bg-[var(--surface)] border border-[var(--border)] hover:bg-[var(--bg-page)] text-[var(--text-body)] text-xs font-semibold rounded-[var(--radius-xs)] transition cursor-pointer">
@@ -626,7 +756,7 @@
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                             </svg>
-                            <span>Simpan Pembayaran</span>
+                            <span id="btnSimpanLabel">Simpan Lunas Historis</span>
                         </button>
                     </div>
                 </div>
@@ -814,10 +944,10 @@
         if (footPersen) footPersen.textContent = persen + '% lunas';
     }
 
-    // --- State Global untuk Modal Historis ---
+    // --- State Global untuk Modal Historis / Cut-off ---
     var currentHistMhs = {};
 
-    function openModalHistoris(userId, nama, nim, monthKey, monthLabel, nominalSpp, nominalBayar, nominalTunggakan, isLunas, isSebagian, isHistoris) {
+    function openModalHistoris(userId, nama, nim, monthKey, monthLabel, nominalSpp, nominalBayar, nominalTunggakan, isLunas, isSebagian, isHistoris, isPreCutoff, isTunggakanAktif) {
         currentHistMhs = {
             userId: userId,
             nama: nama,
@@ -829,7 +959,9 @@
             nominalTunggakan: Number(nominalTunggakan) || 0,
             isLunas: Boolean(isLunas),
             isSebagian: Boolean(isSebagian),
-            isHistoris: Boolean(isHistoris)
+            isHistoris: Boolean(isHistoris),
+            isPreCutoff: Boolean(isPreCutoff !== undefined ? isPreCutoff : (monthKey < '2026-11')),
+            isTunggakanAktif: Boolean(isTunggakanAktif)
         };
 
         document.getElementById('hist_user_id').value = userId;
@@ -840,39 +972,125 @@
         document.getElementById('hist_display_terbayar').textContent = formatRupiah(currentHistMhs.nominalBayar);
 
         var modalTitle = document.getElementById('hist_modal_title');
-        var inputGroup = document.getElementById('hist_input_group');
+        var sectionCutoff = document.getElementById('hist_section_cutoff');
+        var sectionRunning = document.getElementById('hist_section_running');
         var bankWarning = document.getElementById('hist_bank_warning');
         var btnSimpan = document.getElementById('btnSimpanHistoris');
         var btnHapus = document.getElementById('btnHapusHistoris');
-        var nominalInput = document.getElementById('hist_nominal');
+        var btnHapusLabel = document.getElementById('btnHapusHistorisLabel');
+        var btnSimpanLabel = document.getElementById('btnSimpanLabel');
 
-        if (!isLunas && !isSebagian) {
-            // Kasus 1: Belum Lunas
-            modalTitle.textContent = 'Input Pembayaran SPP Historis';
-            inputGroup.classList.remove('hidden');
-            bankWarning.classList.add('hidden');
-            btnSimpan.classList.remove('hidden');
-            btnHapus.classList.add('hidden');
-            nominalInput.value = currentHistMhs.nominalSpp;
-        } else if (isHistoris) {
-            // Kasus 2: Sudah Ada Pembayaran Historis (Lunas atau Sebagian)
-            modalTitle.textContent = isLunas ? 'Kelola Pelunasan SPP Historis' : 'Kelola Cicilan SPP Historis';
-            inputGroup.classList.remove('hidden');
-            bankWarning.classList.add('hidden');
-            btnSimpan.classList.remove('hidden');
-            btnHapus.classList.remove('hidden');
-            nominalInput.value = currentHistMhs.nominalBayar > 0 ? currentHistMhs.nominalBayar : currentHistMhs.nominalSpp;
-        } else {
-            // Kasus 3: Pembayaran via Bank Terverifikasi
+        var isConfigured = (isLunas || isSebagian || isTunggakanAktif);
+
+        // Jika terverifikasi lewat bukti transfer bank (bukan historis manual)
+        if (isLunas && !isHistoris) {
             modalTitle.textContent = 'Detail Pembayaran SPP (Verifikasi Bank)';
-            inputGroup.classList.add('hidden');
+            sectionCutoff.classList.add('hidden');
+            sectionRunning.classList.add('hidden');
             bankWarning.classList.remove('hidden');
             btnSimpan.classList.add('hidden');
             btnHapus.classList.add('hidden');
+        } else if (currentHistMhs.isPreCutoff) {
+            // BULAN PRA-CUT-OFF (Juli - Oktober 2026)
+            modalTitle.textContent = isConfigured ? 'Kelola Status SPP Pra-Cutoff' : 'Atur Mode SPP Pra-Cutoff (Sebelum Nov 2026)';
+            sectionCutoff.classList.remove('hidden');
+            sectionRunning.classList.add('hidden');
+            bankWarning.classList.add('hidden');
+            btnSimpan.classList.remove('hidden');
+
+            if (isConfigured) {
+                btnHapus.classList.remove('hidden');
+                btnHapusLabel.textContent = 'Reset ke Belum Diatur';
+            } else {
+                btnHapus.classList.add('hidden');
+            }
+
+            // Tentukan mode awal berdasarkan status saat ini
+            if (isSebagian || isTunggakanAktif) {
+                selectCutoffMode('tunggakan_aktif');
+                var cicilPast = currentHistMhs.nominalBayar;
+                document.getElementById('hist_nominal_cicil_past').value = cicilPast;
+                updateModeBCalculation();
+            } else {
+                selectCutoffMode('lunas_historis');
+                document.getElementById('hist_nominal_cicil_past').value = 0;
+            }
+        } else {
+            // BULAN BERJALAN (November 2026 dst.)
+            modalTitle.textContent = isLunas ? 'Kelola Pembayaran SPP Bulan Berjalan' : 'Input Pembayaran SPP Bulan Berjalan';
+            sectionCutoff.classList.add('hidden');
+            sectionRunning.classList.remove('hidden');
+            bankWarning.classList.add('hidden');
+            btnSimpan.classList.remove('hidden');
+            btnSimpanLabel.textContent = 'Simpan Pembayaran';
+
+            var nominalInput = document.getElementById('hist_nominal');
+            nominalInput.value = currentHistMhs.nominalBayar > 0 ? currentHistMhs.nominalBayar : currentHistMhs.nominalSpp;
+            updateHistCalculation();
+
+            if (isConfigured) {
+                btnHapus.classList.remove('hidden');
+                btnHapusLabel.textContent = 'Batalkan Pembayaran';
+            } else {
+                btnHapus.classList.add('hidden');
+            }
         }
 
-        updateHistCalculation();
         document.getElementById('modalHistoris').classList.remove('hidden');
+    }
+
+    function selectCutoffMode(mode) {
+        document.getElementById('hist_selected_mode').value = mode;
+        var cardA = document.getElementById('card_mode_a');
+        var cardB = document.getElementById('card_mode_b');
+        var dotA = document.getElementById('dot_mode_a');
+        var dotB = document.getElementById('dot_mode_b');
+        var panelA = document.getElementById('panel_mode_a');
+        var panelB = document.getElementById('panel_mode_b');
+        var btnSimpanLabel = document.getElementById('btnSimpanLabel');
+
+        if (mode === 'lunas_historis') {
+            cardA.className = 'p-3 rounded-[var(--radius-xs)] border-2 border-[var(--primary-500)] bg-[var(--primary-50)]/40 cursor-pointer transition flex flex-col justify-between';
+            dotA.className = 'w-3.5 h-3.5 rounded-full bg-[var(--primary-600)] flex items-center justify-center text-[9px] text-white font-bold';
+            dotA.textContent = '✓';
+
+            cardB.className = 'p-3 rounded-[var(--radius-xs)] border border-[var(--border)] hover:border-amber-400 bg-[var(--surface)] cursor-pointer transition flex flex-col justify-between';
+            dotB.className = 'w-3.5 h-3.5 rounded-full border border-slate-300 flex items-center justify-center text-[9px]';
+            dotB.textContent = '';
+
+            panelA.classList.remove('hidden');
+            panelB.classList.add('hidden');
+            btnSimpanLabel.textContent = 'Simpan Lunas Historis (Opsi A)';
+        } else {
+            cardB.className = 'p-3 rounded-[var(--radius-xs)] border-2 border-amber-500 bg-amber-50/50 cursor-pointer transition flex flex-col justify-between';
+            dotB.className = 'w-3.5 h-3.5 rounded-full bg-amber-600 flex items-center justify-center text-[9px] text-white font-bold';
+            dotB.textContent = '✓';
+
+            cardA.className = 'p-3 rounded-[var(--radius-xs)] border border-[var(--border)] hover:border-[var(--primary-400)] bg-[var(--surface)] cursor-pointer transition flex flex-col justify-between';
+            dotA.className = 'w-3.5 h-3.5 rounded-full border border-slate-300 flex items-center justify-center text-[9px]';
+            dotA.textContent = '';
+
+            panelB.classList.remove('hidden');
+            panelA.classList.add('hidden');
+            btnSimpanLabel.textContent = 'Terbitkan Tunggakan Aktif (Opsi B)';
+            updateModeBCalculation();
+        }
+    }
+
+    function setModeBCicilPercent(ratio) {
+        var nominalSpp = currentHistMhs.nominalSpp || 300000;
+        var val = Math.round(nominalSpp * ratio);
+        document.getElementById('hist_nominal_cicil_past').value = val;
+        updateModeBCalculation();
+    }
+
+    function updateModeBCalculation() {
+        var nominalSpp = currentHistMhs.nominalSpp || 300000;
+        var cicil = Number(document.getElementById('hist_nominal_cicil_past').value) || 0;
+        if (cicil < 0) cicil = 0;
+        if (cicil >= nominalSpp) cicil = nominalSpp - 1000;
+        var sisa = Math.max(0, nominalSpp - cicil);
+        document.getElementById('mode_b_sisa_display').textContent = formatRupiah(sisa);
     }
 
     function closeHistorisModal() {
@@ -917,11 +1135,33 @@
         event.preventDefault();
         var userId = document.getElementById('hist_user_id').value;
         var monthKey = document.getElementById('hist_month_key').value;
-        var inputNominal = Number(document.getElementById('hist_nominal').value) || 0;
+        var nominalSpp = currentHistMhs.nominalSpp || 300000;
+        var isPreCutoff = currentHistMhs.isPreCutoff;
 
-        if (inputNominal <= 0) {
-            alert('Silakan masukkan nominal pembayaran yang valid (minimal Rp 1.000).');
-            return;
+        var payload = {
+            user_id: userId,
+            month_key: monthKey,
+            tahun_akademik: '{{ $tahunAkademik }}',
+            tipe_semester: '{{ $tipeSemester }}'
+        };
+
+        if (isPreCutoff) {
+            var selectedMode = document.getElementById('hist_selected_mode').value;
+            payload.mode = selectedMode;
+            if (selectedMode === 'lunas_historis') {
+                payload.nominal = nominalSpp;
+            } else {
+                var cicilPast = Number(document.getElementById('hist_nominal_cicil_past').value) || 0;
+                payload.nominal_historis = cicilPast;
+            }
+        } else {
+            payload.mode = 'lunas_historis';
+            var inputNominal = Number(document.getElementById('hist_nominal').value) || 0;
+            if (inputNominal <= 0) {
+                alert('Silakan masukkan nominal pembayaran yang valid (minimal Rp 1.000).');
+                return;
+            }
+            payload.nominal = inputNominal;
         }
 
         var btnSimpan = document.getElementById('btnSimpanHistoris');
@@ -936,14 +1176,7 @@
                 'X-CSRF-TOKEN': '{{ csrf_token() }}',
                 'Accept': 'application/json',
             },
-            body: JSON.stringify({
-                user_id: userId,
-                month_key: monthKey,
-                action: 'check',
-                nominal: inputNominal,
-                tahun_akademik: '{{ $tahunAkademik }}',
-                tipe_semester: '{{ $tipeSemester }}'
-            })
+            body: JSON.stringify(payload)
         })
         .then(function(res) {
             return res.json();
@@ -957,11 +1190,12 @@
                 showToast(data.message, true);
 
                 if (data.cell) {
-                    renderCellContent(userId, monthKey, data.cell, currentHistMhs.nominalSpp);
+                    renderCellContent(userId, monthKey, data.cell, nominalSpp);
                 }
                 if (data.row) {
                     updateRowStats(userId, data.row);
                 }
+                recalculateAll();
             } else {
                 showToast(data.message || 'Terjadi kesalahan.', false);
             }
@@ -969,21 +1203,27 @@
         .catch(function(err) {
             btnSimpan.disabled = false;
             btnSimpan.innerHTML = originalBtnHtml;
-            showToast('Gagal memproses pembayaran: ' + err.message, false);
+            showToast('Gagal memproses pengaturan SPP: ' + err.message, false);
         });
     }
 
     function deleteHistoris() {
-        if (!confirm('Apakah Anda yakin ingin membatalkan pencatatan pembayaran historis ini dan mengembalikannya ke status tunggakan?')) {
+        var isPreCutoff = currentHistMhs.isPreCutoff;
+        var confirmMsg = isPreCutoff
+            ? 'Apakah Anda yakin ingin me-reset pengaturan bulan pra-cut-off ini kembali ke kondisi awal (tanpa tunggakan minus)?'
+            : 'Apakah Anda yakin ingin membatalkan pencatatan pembayaran ini dan mengembalikannya ke status tunggakan?';
+
+        if (!confirm(confirmMsg)) {
             return;
         }
 
         var userId = document.getElementById('hist_user_id').value;
         var monthKey = document.getElementById('hist_month_key').value;
+        var nominalSpp = currentHistMhs.nominalSpp || 300000;
         var btnHapus = document.getElementById('btnHapusHistoris');
         var originalBtnHtml = btnHapus.innerHTML;
         btnHapus.disabled = true;
-        btnHapus.innerHTML = '<span class="inline-block animate-spin">⟳</span> Membatalkan...';
+        btnHapus.innerHTML = '<span class="inline-block animate-spin">⟳</span> Memproses...';
 
         fetch('{{ route("backend.keuangan.rekap-spp.toggle-historis") }}', {
             method: 'POST',
@@ -995,7 +1235,7 @@
             body: JSON.stringify({
                 user_id: userId,
                 month_key: monthKey,
-                action: 'uncheck',
+                mode: 'reset',
                 tahun_akademik: '{{ $tahunAkademik }}',
                 tipe_semester: '{{ $tipeSemester }}'
             })
@@ -1012,11 +1252,12 @@
                 showToast(data.message, true);
 
                 if (data.cell) {
-                    renderCellContent(userId, monthKey, data.cell, currentHistMhs.nominalSpp);
+                    renderCellContent(userId, monthKey, data.cell, nominalSpp);
                 }
                 if (data.row) {
                     updateRowStats(userId, data.row);
                 }
+                recalculateAll();
             } else {
                 showToast(data.message || 'Terjadi kesalahan.', false);
             }
@@ -1024,7 +1265,7 @@
         .catch(function(err) {
             btnHapus.disabled = false;
             btnHapus.innerHTML = originalBtnHtml;
-            showToast('Gagal membatalkan pembayaran: ' + err.message, false);
+            showToast('Gagal me-reset status: ' + err.message, false);
         });
     }
 
@@ -1035,6 +1276,7 @@
         var mhsNama = currentHistMhs.nama || '';
         var mhsNim = currentHistMhs.nim || '';
         var monthLabel = currentHistMhs.monthLabel || '';
+        var isPreCutoff = (monthKey < '2026-11');
 
         if (cellData.is_lunas) {
             var kwitansiBtn = '';
@@ -1044,10 +1286,11 @@
                     '<span>Kuitansi</span></a>';
             }
 
+            var histTag = cellData.is_historis ? '<span class="text-[9px] px-1 bg-[var(--secondary-100)] text-[var(--secondary-800)] rounded-[2px] font-semibold">Hist</span>' : '';
+
             cell.innerHTML = '<div class="flex flex-col items-center justify-center gap-1">' +
-                '<button type="button" onclick="openModalHistoris(' + userId + ', \'' + addslashes(mhsNama) + '\', \'' + mhsNim + '\', \'' + monthKey + '\', \'' + monthLabel + '\', ' + nominalSpp + ', ' + cellData.nominal_bayar + ', ' + cellData.sisa_bulan + ', true, false, true)" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-[var(--radius-xs)] bg-[var(--primary-50)] text-[var(--primary-700)] border border-[var(--primary-300)] text-[10.5px] font-bold hover:bg-[var(--primary-100)] transition cursor-pointer shadow-xs" title="Lunas Historis. Klik untuk kelola / batalkan.">' +
-                    '<span>✔ Lunas</span>' +
-                    '<span class="text-[9px] px-1 bg-[var(--secondary-100)] text-[var(--secondary-800)] rounded-[2px] font-semibold">Hist</span>' +
+                '<button type="button" onclick="openModalHistoris(' + userId + ', \'' + addslashes(mhsNama) + '\', \'' + mhsNim + '\', \'' + monthKey + '\', \'' + monthLabel + '\', ' + nominalSpp + ', ' + cellData.nominal_bayar + ', ' + cellData.sisa_bulan + ', true, false, ' + (cellData.is_historis ? 'true' : 'false') + ', ' + (isPreCutoff ? 'true' : 'false') + ', false)" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-[var(--radius-xs)] bg-[var(--primary-50)] text-[var(--primary-700)] border border-[var(--primary-300)] text-[10.5px] font-bold hover:bg-[var(--primary-100)] transition cursor-pointer shadow-xs" title="Lunas. Klik untuk kelola / ubah.">' +
+                    '<span>✔ Lunas</span>' + histTag +
                 '</button>' + kwitansiBtn +
             '</div>';
         } else if (cellData.is_sebagian) {
@@ -1060,14 +1303,27 @@
             var ribuan = Math.round(cellData.nominal_bayar / 1000);
 
             cell.innerHTML = '<div class="flex flex-col items-center justify-center gap-1">' +
-                '<button type="button" onclick="openModalHistoris(' + userId + ', \'' + addslashes(mhsNama) + '\', \'' + mhsNim + '\', \'' + monthKey + '\', \'' + monthLabel + '\', ' + nominalSpp + ', ' + cellData.nominal_bayar + ', ' + cellData.sisa_bulan + ', false, true, true)" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[var(--radius-xs)] bg-amber-50 text-amber-800 dark:text-amber-300 border border-amber-300 text-[10px] font-bold hover:bg-amber-100 transition cursor-pointer shadow-xs" title="Sebagian: Terbayar ' + formatRupiah(cellData.nominal_bayar) + '. Klik untuk kelola / bayar sisa.">' +
+                '<button type="button" onclick="openModalHistoris(' + userId + ', \'' + addslashes(mhsNama) + '\', \'' + mhsNim + '\', \'' + monthKey + '\', \'' + monthLabel + '\', ' + nominalSpp + ', ' + cellData.nominal_bayar + ', ' + cellData.sisa_bulan + ', false, true, ' + (cellData.is_historis ? 'true' : 'false') + ', ' + (isPreCutoff ? 'true' : 'false') + ', false)" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[var(--radius-xs)] bg-amber-50 text-amber-800 dark:text-amber-300 border border-amber-300 text-[10px] font-bold hover:bg-amber-100 transition cursor-pointer shadow-xs" title="Sebagian: Terbayar ' + formatRupiah(cellData.nominal_bayar) + ' (Kurang: ' + formatRupiah(cellData.sisa_bulan) + '). Klik untuk kelola / bayar sisa.">' +
                     '<span>◐ ' + ribuan + 'k</span>' +
                     '<span class="text-[9px] px-1 bg-amber-200/70 text-amber-900 rounded-[2px] font-semibold">Cicil</span>' +
                 '</button>' + kwitansiBtn +
             '</div>';
+        } else if (cellData.is_tunggakan_aktif) {
+            cell.innerHTML = '<div class="flex flex-col items-center justify-center">' +
+                '<button type="button" onclick="openModalHistoris(' + userId + ', \'' + addslashes(mhsNama) + '\', \'' + mhsNim + '\', \'' + monthKey + '\', \'' + monthLabel + '\', ' + nominalSpp + ', 0, ' + cellData.sisa_bulan + ', false, false, false, true, true)" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[var(--radius-xs)] bg-rose-50 text-rose-700 dark:text-rose-300 border border-rose-300 text-[10px] font-bold hover:bg-rose-100 transition cursor-pointer shadow-xs" title="Tunggakan Aktif Pra-Cutoff: ' + formatRupiah(cellData.sisa_bulan) + '. Klik untuk kelola / ubah ke Lunas Historis.">' +
+                    '<span>! Tgk Aktif</span>' +
+                '</button>' +
+            '</div>';
+        } else if (cellData.is_unconfigured) {
+            cell.innerHTML = '<div class="flex flex-col items-center justify-center">' +
+                '<button type="button" onclick="openModalHistoris(' + userId + ', \'' + addslashes(mhsNama) + '\', \'' + mhsNim + '\', \'' + monthKey + '\', \'' + monthLabel + '\', ' + nominalSpp + ', 0, 0, false, false, false, true, false)" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-[var(--radius-xs)] bg-slate-100 dark:bg-zinc-800 hover:bg-[var(--primary-50)] text-slate-600 dark:text-slate-300 hover:text-[var(--primary-700)] border border-slate-200 dark:border-zinc-700 hover:border-[var(--primary-300)] text-[10.5px] font-semibold transition cursor-pointer group" title="Periode Pra-Cutoff (Sebelum Nov 2026). Klik untuk memilih Opsi A (Lunas Historis) atau Opsi B (Tunggakan Aktif).">' +
+                    '<span class="text-[9px] font-bold text-slate-400 group-hover:text-[var(--primary-600)]">+</span>' +
+                    '<span>Atur</span>' +
+                '</button>' +
+            '</div>';
         } else {
             cell.innerHTML = '<div class="flex flex-col items-center justify-center">' +
-                '<button type="button" onclick="openModalHistoris(' + userId + ', \'' + addslashes(mhsNama) + '\', \'' + mhsNim + '\', \'' + monthKey + '\', \'' + monthLabel + '\', ' + nominalSpp + ', 0, ' + nominalSpp + ', false, false, false)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-[var(--radius-xs)] text-[var(--text-muted)] hover:text-[var(--primary-700)] hover:bg-[var(--primary-50)] border border-transparent hover:border-[var(--primary-200)] cursor-pointer transition text-xs font-semibold group" title="Klik untuk mencatat pembayaran historis">' +
+                '<button type="button" onclick="openModalHistoris(' + userId + ', \'' + addslashes(mhsNama) + '\', \'' + mhsNim + '\', \'' + monthKey + '\', \'' + monthLabel + '\', ' + nominalSpp + ', 0, ' + nominalSpp + ', false, false, false, false, false)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-[var(--radius-xs)] text-[var(--text-muted)] hover:text-[var(--primary-700)] hover:bg-[var(--primary-50)] border border-transparent hover:border-[var(--primary-200)] cursor-pointer transition text-xs font-semibold group" title="Klik untuk mencatat pembayaran">' +
                     '<span class="text-xs group-hover:scale-125 transition-transform font-bold text-slate-300 dark:text-zinc-600 group-hover:text-[var(--primary-600)]">+</span>' +
                     '<span class="text-[10.5px]">-</span>' +
                 '</button>' +

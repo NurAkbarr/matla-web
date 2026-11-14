@@ -19,6 +19,7 @@ class Pembayaran extends Model
         'kwitansi',
         'catatan',
         'status',
+        'is_historical',
         'bulan_alokasi',
         'tahun_akademik_id',
         'catatan_alokasi',
@@ -28,6 +29,7 @@ class Pembayaran extends Model
 
     protected $casts = [
         'bulan_alokasi' => 'array',
+        'is_historical' => 'boolean',
     ];
 
     protected static function boot()

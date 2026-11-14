@@ -83,10 +83,12 @@ class RekapSppSemesterExport implements FromArray, ShouldAutoSize, WithStyles, W
             if (!empty($item['matriks_bulan']) && is_array($item['matriks_bulan'])) {
                 foreach ($item['matriks_bulan'] as $m) {
                     if (!empty($m['is_lunas'])) {
-                        $row[] = 'LUNAS';
+                        $row[] = !empty($m['is_historis']) ? 'LUNAS (HIST)' : 'LUNAS';
                     } elseif (!empty($m['is_sebagian'])) {
                         $nominal = number_format((int)($m['nominal_bayar'] ?? 0), 0, ',', '.');
-                        $row[] = "SEBAGIAN ({$nominal})";
+                        $row[] = "CICIL ({$nominal})";
+                    } elseif (!empty($m['is_tunggakan_aktif'])) {
+                        $row[] = 'TGK AKTIF';
                     } else {
                         $row[] = '-';
                     }

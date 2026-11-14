@@ -237,6 +237,7 @@ class VerifikasiPembayaranController extends Controller
                         'bukti' => $pembayaran->bukti_tf,
                         'no_referensi' => $kwitansiNo,
                         'status' => 'verified',
+                        'is_historical' => (bool)($pembayaran->is_historical ?? false),
                     ]
                 );
             } catch (\Exception $eTx) {

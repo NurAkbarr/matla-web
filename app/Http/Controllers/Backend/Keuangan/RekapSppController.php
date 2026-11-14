@@ -62,23 +62,35 @@ class RekapSppController extends Controller
     }
 
     /**
-     * Toggle Checkbox Pembayaran Historis (Masa Lalu)
-     * Otomatis sinkronisasi ke tabel transaksi_keuangans (Buku Kas) dengan tanggal historis akurat.
+     * Toggle / Atur Pencatatan SPP (Mendukung Aturan Cut-off November 2026)
+     * - Opsi A: Lunas Historis (is_historical = true, Kwitansi terbit, tidak menambah saldo kas berjalan)
+     * - Opsi B: Tunggakan Aktif / Cicilan (Sisa kekurangan diterbitkan sebagai tagihan aktif, menambah saldo kas saat dibayar)
+     * - Reset / Uncheck: Membatalkan konfigurasi
      */
     public function toggleHistoris(Request $request)
     {
         $request->validate([
             'user_id' => 'required|exists:users,id',
             'month_key' => 'required|regex:/^\d{4}-\d{2}$/',
-            'action' => 'required|in:check,uncheck',
+            'mode' => 'nullable|string|in:lunas_historis,tunggakan_aktif,reset,check,uncheck',
+            'action' => 'nullable|in:check,uncheck',
             'nominal' => 'nullable|numeric|min:0',
+            'nominal_historis' => 'nullable|numeric|min:0',
             'tahun_akademik' => 'nullable|string',
             'tipe_semester' => 'nullable|string',
         ]);
 
         $userId = (int)$request->input('user_id');
         $monthKey = $request->input('month_key'); // format: 'YYYY-MM'
-        $action = $request->input('action');
+        $mode = $request->input('mode');
+        if (!$mode) {
+            $action = $request->input('action', 'check');
+            $mode = ($action === 'check') ? 'lunas_historis' : 'reset';
+        }
+        if ($mode === 'uncheck') {
+            $mode = 'reset';
+        }
+
         $tahunAkademik = $request->input('tahun_akademik');
         $tipeSemester = strtolower($request->input('tipe_semester', ''));
 
@@ -98,28 +110,22 @@ class RekapSppController extends Controller
         $bNama = $monthNames[$monthNum] ?? "Bulan {$monthNum}";
         $tagihanNama = "SPP " . strtoupper($bNama) . " {$year}";
         $tanggalKas = Carbon::createFromDate($year, $monthNum, 1)->setTime(10, 0, 0);
+        $isPreCutoff = ($monthKey < '2026-11');
 
         $kwitansiNo = null;
         $kwitansiUrl = null;
         $pembayaranId = null;
-        $isPartial = false;
-        $inputNominal = $nominalSpp;
-        $sisaTagihan = 0;
+        $cellData = [];
+        $msg = '';
 
-        if ($action === 'check') {
-            // Hitung nominal yang dibayarkan (mendukung pembayaran sebagian / cicilan)
-            $inputNominal = $request->filled('nominal') ? (float)$request->input('nominal') : $nominalSpp;
-            if ($inputNominal <= 0) {
-                $inputNominal = $nominalSpp;
-            }
-            $sisaTagihan = max(0, $nominalSpp - $inputNominal);
-            $isPartial = ($sisaTagihan > 0);
+        if ($mode === 'lunas_historis') {
+            // =========================================================================
+            // OPSI A: "Lunas Historis (Hanya Kwitansi / Tanpa Masuk Saldo)"
+            // =========================================================================
+            $kwitansiNo = 'INV/' . sprintf('%04d%02d', $year, $monthNum) . '/HIST-' . str_pad($student->id, 3, '0', STR_PAD_LEFT) . strtoupper(Str::random(3));
+            $deskripsiTransaksi = "Pelunasan SPP Bulan {$bNama} {$year} (Catatan Historis Pra-Cutoff)";
 
-            $deskripsiTransaksi = $isPartial
-                ? "Pembayaran SPP Sebagian Bulan {$bNama} {$year} (Catatan Historis: Rp " . number_format($inputNominal, 0, ',', '.') . " dari Rp " . number_format($nominalSpp, 0, ',', '.') . ")"
-                : "Pelunasan SPP Bulan {$bNama} {$year} (Catatan Historis)";
-
-            // 1. Temukan atau buat Tagihan untuk bulan historis ini
+            // 1. Tagihan disetel Lunas & is_historical = true
             $studentTagihans = Tagihan::where('user_id', $student->id)->get();
             $tagihan = $studentTagihans->first(function ($t) use ($monthNum, $year, $bNama) {
                 return Tagihan::isMatchingSppMonth($t, $monthNum, $year, $bNama);
@@ -129,154 +135,267 @@ class RekapSppController extends Controller
                 $tagihan = new Tagihan();
                 $tagihan->user_id = $student->id;
                 $tagihan->nama_tagihan = $tagihanNama;
-                $tagihan->nominal_total = $nominalSpp;
-                $tagihan->sisa_tagihan = $sisaTagihan;
-                $tagihan->status = $isPartial ? 'sebagian' : 'lunas';
-                $tagihan->jenis_tagihan = $isPartial ? 'cicilan' : 'lunas';
-                $tagihan->keterangan = "Pencatatan Tagihan SPP Historis Bulan {$bNama} {$year}";
-                $tagihan->jatuh_tempo = "{$year}-" . sprintf('%02d', $monthNum) . "-10";
                 $tagihan->created_at = $tanggalKas;
-                $tagihan->updated_at = $tanggalKas;
-                $tagihan->save();
-            } else {
-                $tagihan->sisa_tagihan = $sisaTagihan;
-                $tagihan->status = $isPartial ? 'sebagian' : 'lunas';
-                $tagihan->jenis_tagihan = $isPartial ? 'cicilan' : 'lunas';
-                $tagihan->save();
             }
+            $tagihan->nominal_total = $nominalSpp;
+            $tagihan->sisa_tagihan = 0;
+            $tagihan->status = 'lunas';
+            $tagihan->jenis_tagihan = 'lunas';
+            $tagihan->is_historical = true;
+            $tagihan->keterangan = "Pelunasan SPP Historis Bulan {$bNama} {$year} (Pra-Cutoff)";
+            $tagihan->jatuh_tempo = "{$year}-" . sprintf('%02d', $monthNum) . "-10";
+            $tagihan->updated_at = $tanggalKas;
+            $tagihan->save();
 
-            // 2. Terbitkan / Sinkron Kuitansi Pembayaran Historis
-            $kwitansiNo = 'INV/' . sprintf('%04d%02d', $year, $monthNum) . '/HIST-' . str_pad($student->id, 3, '0', STR_PAD_LEFT) . strtoupper(Str::random(3));
-
-            $existingPay = Pembayaran::where('user_id', $student->id)
-                ->where('status', 'verified')
+            // 2. Terbitkan Pembayaran Historis (is_historical = true)
+            $pembayaran = Pembayaran::where('user_id', $student->id)
                 ->where(function ($q) use ($monthKey, $tagihan) {
                     $q->whereJsonContains('bulan_alokasi', $monthKey)
                       ->orWhere('tagihan_id', $tagihan->id);
                 })->first();
 
-            if (!$existingPay) {
+            if (!$pembayaran) {
                 $pembayaran = new Pembayaran();
                 $pembayaran->tagihan_id = $tagihan->id;
                 $pembayaran->user_id = $student->id;
-                $pembayaran->jenis_pembayaran = $isPartial ? 'cicilan' : 'lunas';
-                $pembayaran->nominal = $inputNominal;
-                $pembayaran->bukti_tf = 'historis';
-                $pembayaran->kwitansi = $kwitansiNo;
-                $pembayaran->status = 'verified';
-                $pembayaran->bulan_alokasi = [$monthKey];
-                $pembayaran->catatan = $deskripsiTransaksi;
-                $pembayaran->catatan_alokasi = $deskripsiTransaksi;
                 $pembayaran->created_at = $tanggalKas;
-                $pembayaran->updated_at = $tanggalKas;
-                $pembayaran->save();
-            } else {
-                $pembayaran = $existingPay;
-                if (!empty($pembayaran->kwitansi)) {
-                    $kwitansiNo = $pembayaran->kwitansi;
-                } else {
-                    $pembayaran->kwitansi = $kwitansiNo;
-                }
-                $pembayaran->nominal = $inputNominal;
-                $pembayaran->jenis_pembayaran = $isPartial ? 'cicilan' : 'lunas';
-                $pembayaran->status = 'verified';
-                $pembayaran->bulan_alokasi = [$monthKey];
-                $pembayaran->catatan = $deskripsiTransaksi;
-                $pembayaran->catatan_alokasi = $deskripsiTransaksi;
-                $pembayaran->created_at = $tanggalKas;
-                $pembayaran->updated_at = $tanggalKas;
-                $pembayaran->save();
             }
+
+            if (empty($pembayaran->kwitansi)) {
+                $pembayaran->kwitansi = $kwitansiNo;
+            } else {
+                $kwitansiNo = $pembayaran->kwitansi;
+            }
+
+            $pembayaran->jenis_pembayaran = 'lunas';
+            $pembayaran->nominal = $nominalSpp;
+            $pembayaran->bukti_tf = 'historis';
+            $pembayaran->status = 'verified';
+            $pembayaran->is_historical = true;
+            $pembayaran->bulan_alokasi = [$monthKey];
+            $pembayaran->catatan = $deskripsiTransaksi;
+            $pembayaran->catatan_alokasi = $deskripsiTransaksi;
+            $pembayaran->updated_at = $tanggalKas;
+            $pembayaran->save();
 
             $pembayaranId = $pembayaran->id;
             $kwitansiUrl = route('backend.keuangan.verifikasi.kwitansi-drive', $pembayaran->id);
 
-            // 3. Otomatis Catat Transaksi Kas ke Buku Kas (transaksi_keuangans)
-            $prodi = $student->education['program_studi'] ?? ($student->prodi ?? null);
-            $subjekParts = [$student->name];
-            if (!empty($student->nim)) {
-                $subjekParts[] = "(NIM: {$student->nim})";
-            }
-            $subjek = implode(' ', $subjekParts);
-            if (!empty($prodi)) {
-                $subjek .= " • {$prodi}";
-            }
-
+            // 3. Mutasi Kas Transaksi (is_historical = true agar tidak masuk Saldo Kas berjalan)
+            $subjek = $student->name . ($student->nim ? " (NIM: {$student->nim})" : '');
             $adminUser = auth()->user();
-            $kodeTransaksi = 'TRX-SPP-' . $pembayaran->id . '-' . $tanggalKas->format('Ymd') . '-' . strtoupper(Str::random(4));
+            $kodeTransaksi = 'TRX-SPP-' . $pembayaran->id . '-' . $tanggalKas->format('Ymd') . '-HIST';
 
             $transaksi = TransaksiKeuangan::where('pembayaran_id', $pembayaran->id)->first();
-            if (!$transaksi) {
-                $transaksi = TransaksiKeuangan::where('tagihan_id', $tagihan->id)
-                    ->where('user_id', $student->id)
-                    ->first();
-            }
-
             if (!$transaksi) {
                 $transaksi = new TransaksiKeuangan();
                 $transaksi->kode_transaksi = $kodeTransaksi;
                 $transaksi->pembayaran_id = $pembayaran->id;
+                $transaksi->created_at = $tanggalKas;
             }
-
             $transaksi->jenis_transaksi = 'masuk';
             $transaksi->kategori = 'Pembayaran SPP';
-            $transaksi->nominal = $inputNominal;
+            $transaksi->nominal = $nominalSpp;
             $transaksi->tanggal_transaksi = $tanggalKas;
-            $transaksi->metode_pembayaran = 'Kas / Tunai';
+            $transaksi->metode_pembayaran = 'Kas / Tunai (Historis)';
             $transaksi->subjek = $subjek;
             $transaksi->user_id = $student->id;
             $transaksi->tagihan_id = $tagihan->id;
             $transaksi->pembayaran_id = $pembayaran->id;
             $transaksi->admin_id = $adminUser ? $adminUser->id : null;
             $transaksi->admin_nama = $adminUser ? $adminUser->name : 'Admin Keuangan';
-            $transaksi->deskripsi = $deskripsiTransaksi;
+            $transaksi->deskripsi = $deskripsiTransaksi . " [Historis - Tidak Masuk Saldo Aktif]";
             $transaksi->bukti = 'historis';
             $transaksi->no_referensi = $kwitansiNo;
             $transaksi->status = 'verified';
-            $transaksi->created_at = $tanggalKas;
+            $transaksi->is_historical = true;
             $transaksi->updated_at = $tanggalKas;
             $transaksi->save();
 
+            $cellData = [
+                'month_key' => $monthKey,
+                'is_lunas' => true,
+                'is_sebagian' => false,
+                'is_tunggakan_aktif' => false,
+                'is_unconfigured' => false,
+                'is_historis' => true,
+                'nominal_bayar' => $nominalSpp,
+                'nominal_bayar_formatted' => 'Rp ' . number_format($nominalSpp, 0, ',', '.'),
+                'sisa_bulan' => 0,
+                'sisa_bulan_formatted' => 'Rp 0',
+                'kwitansi_no' => $kwitansiNo,
+                'kwitansi_url' => $kwitansiUrl,
+                'payment_id' => $pembayaranId,
+            ];
+
+            $msg = "SPP {$bNama} {$year} untuk {$student->name} berhasil ditandai LUNAS HISTORIS (Kwitansi resmi terbit, tanpa menambah Saldo Kas berjalan).";
+
+        } elseif ($mode === 'tunggakan_aktif') {
+            // =========================================================================
+            // OPSI B: "Tunggakan Aktif / Cicilan (Masuk Saldo Kas Saat Dibayar)"
+            // =========================================================================
+            $nominalHistoris = (float)$request->input('nominal_historis', 0);
+            if ($nominalHistoris < 0) $nominalHistoris = 0;
+            if ($nominalHistoris >= $nominalSpp) $nominalHistoris = 0;
+
+            $sisaTunggakan = max(0, $nominalSpp - $nominalHistoris);
+            $hasPartialPast = ($nominalHistoris > 0);
+
+            // 1. Tagihan Diterbitkan sebagai Tagihan Aktif (is_historical = false)
+            $studentTagihans = Tagihan::where('user_id', $student->id)->get();
+            $tagihan = $studentTagihans->first(function ($t) use ($monthNum, $year, $bNama) {
+                return Tagihan::isMatchingSppMonth($t, $monthNum, $year, $bNama);
+            });
+
+            if (!$tagihan) {
+                $tagihan = new Tagihan();
+                $tagihan->user_id = $student->id;
+                $tagihan->nama_tagihan = $tagihanNama;
+                $tagihan->created_at = $tanggalKas;
+            }
+
+            $tagihan->nominal_total = $nominalSpp;
+            $tagihan->sisa_tagihan = $sisaTunggakan;
+            $tagihan->status = $hasPartialPast ? 'sebagian' : 'belum lunas';
+            $tagihan->jenis_tagihan = $hasPartialPast ? 'cicilan' : 'lunas';
+            $tagihan->is_historical = false; // WAJIB FALSE: Tagihan Aktif yang harus dibayar!
+            $tagihan->keterangan = "Tagihan SPP Bulan {$bNama} {$year} (Tunggakan Aktif Pra-Cutoff)";
+            $tagihan->jatuh_tempo = "{$year}-" . sprintf('%02d', $monthNum) . "-10";
+            $tagihan->updated_at = now();
+            $tagihan->save();
+
+            // 2. Jika ada cicilan masa lalu, catat pembayaran historis
+            if ($hasPartialPast) {
+                $kwitansiNo = 'INV/' . sprintf('%04d%02d', $year, $monthNum) . '/HIST-' . str_pad($student->id, 3, '0', STR_PAD_LEFT) . strtoupper(Str::random(3));
+                $deskripsiTransaksi = "Cicilan SPP Masa Lalu Bulan {$bNama} {$year} (Historis: Rp " . number_format($nominalHistoris, 0, ',', '.') . " dari Rp " . number_format($nominalSpp, 0, ',', '.') . ")";
+
+                $pembayaran = Pembayaran::where('user_id', $student->id)
+                    ->where(function ($q) use ($monthKey, $tagihan) {
+                        $q->whereJsonContains('bulan_alokasi', $monthKey)
+                          ->orWhere('tagihan_id', $tagihan->id);
+                    })->first();
+
+                if (!$pembayaran) {
+                    $pembayaran = new Pembayaran();
+                    $pembayaran->tagihan_id = $tagihan->id;
+                    $pembayaran->user_id = $student->id;
+                    $pembayaran->created_at = $tanggalKas;
+                }
+
+                if (empty($pembayaran->kwitansi)) {
+                    $pembayaran->kwitansi = $kwitansiNo;
+                } else {
+                    $kwitansiNo = $pembayaran->kwitansi;
+                }
+
+                $pembayaran->jenis_pembayaran = 'cicilan';
+                $pembayaran->nominal = $nominalHistoris;
+                $pembayaran->bukti_tf = 'historis';
+                $pembayaran->status = 'verified';
+                $pembayaran->is_historical = true;
+                $pembayaran->bulan_alokasi = [$monthKey];
+                $pembayaran->catatan = $deskripsiTransaksi;
+                $pembayaran->catatan_alokasi = $deskripsiTransaksi;
+                $pembayaran->updated_at = $tanggalKas;
+                $pembayaran->save();
+
+                $pembayaranId = $pembayaran->id;
+                $kwitansiUrl = route('backend.keuangan.verifikasi.kwitansi-drive', $pembayaran->id);
+
+                // Catat transaksi kas historis
+                $subjek = $student->name . ($student->nim ? " (NIM: {$student->nim})" : '');
+                $adminUser = auth()->user();
+                $kodeTransaksi = 'TRX-SPP-' . $pembayaran->id . '-' . $tanggalKas->format('Ymd') . '-HIST';
+
+                $transaksi = TransaksiKeuangan::where('pembayaran_id', $pembayaran->id)->first();
+                if (!$transaksi) {
+                    $transaksi = new TransaksiKeuangan();
+                    $transaksi->kode_transaksi = $kodeTransaksi;
+                    $transaksi->pembayaran_id = $pembayaran->id;
+                    $transaksi->created_at = $tanggalKas;
+                }
+                $transaksi->jenis_transaksi = 'masuk';
+                $transaksi->kategori = 'Pembayaran SPP';
+                $transaksi->nominal = $nominalHistoris;
+                $transaksi->tanggal_transaksi = $tanggalKas;
+                $transaksi->metode_pembayaran = 'Kas / Tunai (Historis)';
+                $transaksi->subjek = $subjek;
+                $transaksi->user_id = $student->id;
+                $transaksi->tagihan_id = $tagihan->id;
+                $transaksi->pembayaran_id = $pembayaran->id;
+                $transaksi->admin_id = $adminUser ? $adminUser->id : null;
+                $transaksi->admin_nama = $adminUser ? $adminUser->name : 'Admin Keuangan';
+                $transaksi->deskripsi = $deskripsiTransaksi . " [Cicilan Masa Lalu - Tidak Masuk Saldo Aktif]";
+                $transaksi->bukti = 'historis';
+                $transaksi->no_referensi = $kwitansiNo;
+                $transaksi->status = 'verified';
+                $transaksi->is_historical = true;
+                $transaksi->updated_at = $tanggalKas;
+                $transaksi->save();
+
+            } else {
+                // Nominal historis = 0 (belum ada cicilan masa lalu)
+                // Bersihkan record pembayaran historis jika sebelumnya ada
+                $oldPayments = Pembayaran::where('user_id', $student->id)
+                    ->where(function ($q) use ($monthKey, $tagihan) {
+                        $q->whereJsonContains('bulan_alokasi', $monthKey)
+                          ->orWhere('tagihan_id', $tagihan->id);
+                    })->where('is_historical', true)->get();
+
+                foreach ($oldPayments as $op) {
+                    TransaksiKeuangan::where('pembayaran_id', $op->id)->delete();
+                    $op->delete();
+                }
+            }
+
+            $cellData = [
+                'month_key' => $monthKey,
+                'is_lunas' => false,
+                'is_sebagian' => $hasPartialPast,
+                'is_tunggakan_aktif' => !$hasPartialPast,
+                'is_unconfigured' => false,
+                'is_historis' => $hasPartialPast,
+                'nominal_bayar' => $nominalHistoris,
+                'nominal_bayar_formatted' => 'Rp ' . number_format($nominalHistoris, 0, ',', '.'),
+                'sisa_bulan' => $sisaTunggakan,
+                'sisa_bulan_formatted' => 'Rp ' . number_format($sisaTunggakan, 0, ',', '.'),
+                'kwitansi_no' => $kwitansiNo,
+                'kwitansi_url' => $kwitansiUrl,
+                'payment_id' => $pembayaranId,
+            ];
+
+            $msg = $hasPartialPast
+                ? "Cicilan masa lalu sebesar Rp " . number_format($nominalHistoris, 0, ',', '.') . " dicatat historis. Sisa tunggakan Rp " . number_format($sisaTunggakan, 0, ',', '.') . " resmi diterbitkan sebagai Tagihan Aktif!"
+                : "Tagihan SPP {$bNama} {$year} sebesar Rp " . number_format($sisaTunggakan, 0, ',', '.') . " berhasil diterbitkan sebagai Tunggakan Aktif di portal mahasiswa.";
+
         } else {
-            // UNCHECK: Membatalkan pencatatan historis dan menghapus mutasi kas terkait
-            $historicalPay = Pembayaran::where('user_id', $student->id)
+            // =========================================================================
+            // MODE === 'reset' / 'uncheck': Batalkan dan kembalikan ke kondisi awal
+            // =========================================================================
+            $payments = Pembayaran::where('user_id', $student->id)
                 ->where(function ($q) use ($monthKey) {
                     $q->whereJsonContains('bulan_alokasi', $monthKey)
                       ->orWhere('catatan_alokasi', 'like', "%{$monthKey}%")
                       ->orWhere('catatan', 'like', "%{$monthKey}%");
-                })
-                ->first();
+                })->get();
 
-            if ($historicalPay) {
-                $tagihan = $historicalPay->tagihan;
-                // Hapus Transaksi Keuangan (Buku Kas)
-                TransaksiKeuangan::where('pembayaran_id', $historicalPay->id)->delete();
-                if ($tagihan) {
-                    TransaksiKeuangan::where('tagihan_id', $tagihan->id)->delete();
-                }
-                // Hapus record pembayaran
-                $historicalPay->delete();
+            foreach ($payments as $p) {
+                TransaksiKeuangan::where('pembayaran_id', $p->id)->delete();
+                $p->delete();
+            }
 
-                if ($tagihan) {
-                    $tagihan->update([
-                        'status' => 'belum lunas',
-                        'jenis_tagihan' => 'lunas',
-                        'sisa_tagihan' => $tagihan->nominal_total ?: $nominalSpp,
-                    ]);
-                }
-            } else {
-                // Fallback jika pembayaran tidak ditemukan via query di atas tapi tagihannya ada
-                $studentTagihans = Tagihan::where('user_id', $student->id)->spp()->get();
-                $tagihan = $studentTagihans->first(function ($t) use ($monthNum, $year, $bNama) {
-                    return Tagihan::isMatchingSppMonth($t, $monthNum, $year, $bNama);
-                });
-                if ($tagihan) {
-                    TransaksiKeuangan::where('tagihan_id', $tagihan->id)->delete();
-                    $pembayarans = Pembayaran::where('tagihan_id', $tagihan->id)->get();
-                    foreach ($pembayarans as $p) {
-                        TransaksiKeuangan::where('pembayaran_id', $p->id)->delete();
-                        $p->delete();
-                    }
+            $studentTagihans = Tagihan::where('user_id', $student->id)->spp()->get();
+            $tagihan = $studentTagihans->first(function ($t) use ($monthNum, $year, $bNama) {
+                return Tagihan::isMatchingSppMonth($t, $monthNum, $year, $bNama);
+            });
+
+            if ($tagihan) {
+                TransaksiKeuangan::where('tagihan_id', $tagihan->id)->delete();
+                if ($isPreCutoff) {
+                    // Bulan pra-cut-off: hapus tagihannya agar kembali ke kondisi netral (0 tunggakan)
+                    $tagihan->delete();
+                } else {
+                    // Bulan berjalan: reset status ke belum lunas
                     $tagihan->update([
                         'status' => 'belum lunas',
                         'jenis_tagihan' => 'lunas',
@@ -284,6 +403,26 @@ class RekapSppController extends Controller
                     ]);
                 }
             }
+
+            $cellData = [
+                'month_key' => $monthKey,
+                'is_lunas' => false,
+                'is_sebagian' => false,
+                'is_tunggakan_aktif' => false,
+                'is_unconfigured' => $isPreCutoff,
+                'is_historis' => false,
+                'nominal_bayar' => 0,
+                'nominal_bayar_formatted' => 'Rp 0',
+                'sisa_bulan' => $isPreCutoff ? 0 : $nominalSpp,
+                'sisa_bulan_formatted' => $isPreCutoff ? 'Rp 0' : 'Rp ' . number_format($nominalSpp, 0, ',', '.'),
+                'kwitansi_no' => null,
+                'kwitansi_url' => null,
+                'payment_id' => null,
+            ];
+
+            $msg = $isPreCutoff
+                ? "Pengaturan SPP {$bNama} {$year} untuk {$student->name} berhasil di-reset ke status Pra-Cutoff Belum Diatur (tanpa tunggakan minus)."
+                : "Status SPP {$bNama} {$year} untuk {$student->name} dikembalikan ke status Belum Lunas.";
         }
 
         // Ambil konfigurasi daftar 6 bulan semester berjalan untuk menghitung ulang baris mahasiswa
@@ -337,6 +476,7 @@ class RekapSppController extends Controller
         $studentTagihans = Tagihan::where('user_id', $student->id)->spp()->get();
 
         $bulanLunasCount = 0;
+        $bulanMenunggakCount = 0;
         $totalSudahDibayar = 0;
         $totalTagihanMhs = 0;
         $totalSisaTunggakan = 0;
@@ -346,6 +486,7 @@ class RekapSppController extends Controller
             $bN = $bInfo['nama'];
             $bNum = $bInfo['num'];
             $bY = $bInfo['year'];
+            $isPre = ($mKey < '2026-11');
 
             $matchingTagihan = $studentTagihans->first(function ($t) use ($bN, $bNum, $bY) {
                 return Tagihan::isMatchingSppMonth($t, $bNum, $bY, $bN);
@@ -378,34 +519,44 @@ class RekapSppController extends Controller
                 $bLunas = true;
             }
 
-            $bSisa = $bLunas ? 0 : max(0, $bNominalTagihan - $bTerbayar);
-
             if ($bLunas) {
                 $bulanLunasCount++;
+                $bSisa = 0;
+            } elseif ($isPre) {
+                // Pra-cut-off: hanya menunggak jika ada tagihan aktif Opsi B
+                if ($matchingTagihan && (float)$matchingTagihan->sisa_tagihan > 0 && !$matchingTagihan->is_historical) {
+                    $bSisa = (float)$matchingTagihan->sisa_tagihan;
+                    $bulanMenunggakCount++;
+                } else {
+                    $bSisa = 0; // Unconfigured: 0 tunggakan (tanpa minus otomatis)
+                }
+            } else {
+                // Bulan berjalan: normal menunggak
+                $bSisa = max(0, $bNominalTagihan - $bTerbayar);
+                $bulanMenunggakCount++;
             }
 
             $totalSudahDibayar += $bTerbayar;
-            $totalTagihanMhs += $bNominalTagihan;
+            $totalTagihanMhs += ($bLunas || !$isPre || $bSisa > 0) ? $bNominalTagihan : 0;
             $totalSisaTunggakan += $bSisa;
         }
 
         $totalBulan = count($daftarBulan);
-        $bulanMenunggakCount = max(0, $totalBulan - $bulanLunasCount);
         $statusKelunasan = ($bulanMenunggakCount === 0 && $totalSisaTunggakan <= 0)
             ? 'Lunas'
             : ($totalSudahDibayar > 0 ? 'Sebagian' : 'Menunggak');
 
         return response()->json([
             'success' => true,
-            'is_lunas' => ($action === 'check' && !$isPartial),
-            'is_sebagian' => ($action === 'check' && $isPartial),
-            'nominal_bayar' => ($action === 'check' ? $inputNominal : 0),
-            'sisa_bulan' => ($action === 'check' ? $sisaTagihan : $nominalSpp),
-            'message' => $action === 'check'
-                ? ($isPartial 
-                    ? "Pembayaran SPP {$bNama} {$year} untuk {$student->name} sebesar Rp " . number_format($inputNominal, 0, ',', '.') . " berhasil dicatat (Sebagian, Sisa: Rp " . number_format($sisaTagihan, 0, ',', '.') . ")."
-                    : "SPP {$bNama} {$year} untuk {$student->name} berhasil ditandai LUNAS (Historis).")
-                : "Status SPP {$bNama} {$year} untuk {$student->name} dikembalikan ke status TUNGGAKAN.",
+            'mode' => $mode,
+            'is_pre_cutoff' => $isPreCutoff,
+            'is_lunas' => $cellData['is_lunas'],
+            'is_sebagian' => $cellData['is_sebagian'],
+            'is_tunggakan_aktif' => $cellData['is_tunggakan_aktif'],
+            'is_unconfigured' => $cellData['is_unconfigured'],
+            'nominal_bayar' => $cellData['nominal_bayar'],
+            'sisa_bulan' => $cellData['sisa_bulan'],
+            'message' => $msg,
             'kwitansi_no' => $kwitansiNo,
             'kwitansi_url' => $kwitansiUrl,
             'payment_id' => $pembayaranId,
@@ -423,17 +574,7 @@ class RekapSppController extends Controller
                 'dibayar_formatted' => 'Rp ' . number_format($totalSudahDibayar, 0, ',', '.'),
                 'sisa_formatted' => 'Rp ' . number_format($totalSisaTunggakan, 0, ',', '.'),
             ],
-            'cell' => [
-                'month_key' => $monthKey,
-                'is_lunas' => ($action === 'check' && !$isPartial),
-                'is_sebagian' => ($action === 'check' && $isPartial),
-                'nominal_bayar' => ($action === 'check' ? $inputNominal : 0),
-                'nominal_bayar_formatted' => 'Rp ' . number_format($action === 'check' ? $inputNominal : 0, 0, ',', '.'),
-                'sisa_bulan' => ($action === 'check' ? $sisaTagihan : $nominalSpp),
-                'sisa_bulan_formatted' => 'Rp ' . number_format($action === 'check' ? $sisaTagihan : $nominalSpp, 0, ',', '.'),
-                'kwitansi_url' => $kwitansiUrl,
-                'payment_id' => $pembayaranId,
-            ]
+            'cell' => $cellData,
         ]);
     }
 
@@ -546,6 +687,14 @@ class RekapSppController extends Controller
                 $bNama = $b['nama'];
                 $bNum = $b['num'];
                 $bYear = $b['year'];
+                $isPreCutoff = ($monthKey < '2026-11');
+
+                // ATURAN CUT-OFF:
+                // Jangan terbitkan tagihan tunggakan otomatis untuk bulan-bulan sebelum cut-off (Juli - Oktober 2026).
+                // Bulan pra-cut-off hanya diterbitkan sebagai tagihan jika Admin sengaja memilih Opsi B (Tunggakan Aktif).
+                if ($isPreCutoff) {
+                    continue;
+                }
 
                 $isPaid = $verifiedPayments->first(function ($p) use ($monthKey, $bNum, $bNama) {
                     $alokasi = $p->bulan_alokasi;
@@ -752,6 +901,7 @@ class RekapSppController extends Controller
                 $bNum = $bInfo['num'];
                 $bYear = $bInfo['year'];
                 $monthKey = $bInfo['key'] ?? sprintf('%04d-%02d', $bYear, $bNum);
+                $isPreCutoff = ($monthKey < '2026-11');
 
                 // --- 1. Temukan Tagihan Spesifik Bulan Ini jika ada ---
                 $matchingTagihan = $mhs->tagihans->first(function ($t) use ($bNama, $bNum, $bYear) {
@@ -787,7 +937,7 @@ class RekapSppController extends Controller
 
                 $isHistoris = false;
                 if ($lastVerifiedPay) {
-                    $isHistoris = ($lastVerifiedPay->bukti_tf === 'historis' || str_contains($lastVerifiedPay->catatan ?? '', 'Historis'));
+                    $isHistoris = ($lastVerifiedPay->is_historical || $lastVerifiedPay->bukti_tf === 'historis' || str_contains($lastVerifiedPay->catatan ?? '', 'Historis'));
                 }
 
                 // Cek status Lunas vs Sebagian
@@ -813,11 +963,14 @@ class RekapSppController extends Controller
                         'num' => $bNum,
                         'year' => $bYear,
                         'key' => $monthKey,
+                        'is_pre_cutoff' => $isPreCutoff,
                         'ada_tagihan' => true,
                         'is_lunas' => true,
                         'is_sebagian' => false,
                         'is_pending' => false,
                         'is_historis' => $isHistoris,
+                        'is_tunggakan_aktif' => false,
+                        'is_unconfigured' => false,
                         'is_alokasi_lintas' => ($lastVerifiedPay && empty($matchingTagihan)),
                         'payment_id' => $lastVerifiedPay ? $lastVerifiedPay->id : null,
                         'kwitansi' => $lastVerifiedPay ? $lastVerifiedPay->kwitansi : null,
@@ -839,11 +992,14 @@ class RekapSppController extends Controller
                         'num' => $bNum,
                         'year' => $bYear,
                         'key' => $monthKey,
+                        'is_pre_cutoff' => $isPreCutoff,
                         'ada_tagihan' => true,
                         'is_lunas' => false,
                         'is_sebagian' => true,
                         'is_pending' => false,
                         'is_historis' => $isHistoris,
+                        'is_tunggakan_aktif' => $isPreCutoff,
+                        'is_unconfigured' => false,
                         'is_alokasi_lintas' => ($lastVerifiedPay && empty($matchingTagihan)),
                         'payment_id' => $lastVerifiedPay ? $lastVerifiedPay->id : null,
                         'kwitansi' => $lastVerifiedPay ? $lastVerifiedPay->kwitansi : null,
@@ -879,11 +1035,14 @@ class RekapSppController extends Controller
                         'num' => $bNum,
                         'year' => $bYear,
                         'key' => $monthKey,
+                        'is_pre_cutoff' => $isPreCutoff,
                         'ada_tagihan' => (bool)$matchingTagihan,
                         'is_lunas' => false,
                         'is_sebagian' => false,
                         'is_pending' => true,
                         'is_historis' => false,
+                        'is_tunggakan_aktif' => false,
+                        'is_unconfigured' => false,
                         'is_alokasi_lintas' => false,
                         'pending_payment_id' => $pendingPay->id,
                         'payment_id' => null,
@@ -896,42 +1055,105 @@ class RekapSppController extends Controller
                     continue;
                 }
 
-                // --- 4. DEFAULT: Belum Lunas (Tunggakan Aktif) ---
-                $bulanMatriks[] = [
-                    'nama' => $bNama,
-                    'num' => $bNum,
-                    'year' => $bYear,
-                    'key' => $monthKey,
-                    'ada_tagihan' => (bool)$matchingTagihan,
-                    'is_lunas' => false,
-                    'is_sebagian' => false,
-                    'is_pending' => false,
-                    'is_historis' => false,
-                    'is_alokasi_lintas' => false,
-                    'payment_id' => null,
-                    'kwitansi' => null,
-                    'nominal_tagihan' => $nominalBulanTarget,
-                    'nominal_bayar' => 0,
-                    'nominal_tunggakan' => $nominalBulanTarget,
-                    'tagihan_id' => $matchingTagihan ? $matchingTagihan->id : null,
-                ];
+                // --- 4. DEFAULT: Pra-cut-off vs Bulan Berjalan ---
+                if ($isPreCutoff) {
+                    // Cek apakah ada tagihan aktif yang sengaja diterbitkan untuk bulan pra-cut-off ini (Opsi B)
+                    if ($matchingTagihan && (float)$matchingTagihan->sisa_tagihan > 0 && !$matchingTagihan->is_historical) {
+                        $bulanMatriks[] = [
+                            'nama' => $bNama,
+                            'num' => $bNum,
+                            'year' => $bYear,
+                            'key' => $monthKey,
+                            'is_pre_cutoff' => true,
+                            'ada_tagihan' => true,
+                            'is_lunas' => false,
+                            'is_sebagian' => false,
+                            'is_pending' => false,
+                            'is_historis' => false,
+                            'is_tunggakan_aktif' => true,
+                            'is_unconfigured' => false,
+                            'is_alokasi_lintas' => false,
+                            'payment_id' => null,
+                            'kwitansi' => null,
+                            'nominal_tagihan' => $nominalBulanTarget,
+                            'nominal_bayar' => 0,
+                            'nominal_tunggakan' => (float)$matchingTagihan->sisa_tagihan,
+                            'tagihan_id' => $matchingTagihan->id,
+                        ];
+                    } else {
+                        // Pra-cut-off belum diatur: TIDAK ADA minus otomatis!
+                        $bulanMatriks[] = [
+                            'nama' => $bNama,
+                            'num' => $bNum,
+                            'year' => $bYear,
+                            'key' => $monthKey,
+                            'is_pre_cutoff' => true,
+                            'ada_tagihan' => false,
+                            'is_lunas' => false,
+                            'is_sebagian' => false,
+                            'is_pending' => false,
+                            'is_historis' => false,
+                            'is_tunggakan_aktif' => false,
+                            'is_unconfigured' => true,
+                            'is_alokasi_lintas' => false,
+                            'payment_id' => null,
+                            'kwitansi' => null,
+                            'nominal_tagihan' => 0,
+                            'nominal_bayar' => 0,
+                            'nominal_tunggakan' => 0,
+                            'tagihan_id' => null,
+                        ];
+                    }
+                } else {
+                    // Bulan berjalan (November - Desember 2026 dst.): Default Belum Lunas (Tunggakan Berjalan)
+                    $bulanMatriks[] = [
+                        'nama' => $bNama,
+                        'num' => $bNum,
+                        'year' => $bYear,
+                        'key' => $monthKey,
+                        'is_pre_cutoff' => false,
+                        'ada_tagihan' => (bool)$matchingTagihan,
+                        'is_lunas' => false,
+                        'is_sebagian' => false,
+                        'is_pending' => false,
+                        'is_historis' => false,
+                        'is_tunggakan_aktif' => false,
+                        'is_unconfigured' => false,
+                        'is_alokasi_lintas' => false,
+                        'payment_id' => null,
+                        'kwitansi' => null,
+                        'nominal_tagihan' => $nominalBulanTarget,
+                        'nominal_bayar' => 0,
+                        'nominal_tunggakan' => $nominalBulanTarget,
+                        'tagihan_id' => $matchingTagihan ? $matchingTagihan->id : null,
+                    ];
+                }
             }
 
-            $bulanMenunggakCount = count(array_filter($bulanMatriks, fn($b) => !$b['is_lunas']));
+            $bulanMenunggakCount = count(array_filter($bulanMatriks, function($b) {
+                if (!empty($b['is_unconfigured'])) {
+                    return false;
+                }
+                return !$b['is_lunas'];
+            }));
             $totalSudahDibayarMhs = array_sum(array_column($bulanMatriks, 'nominal_bayar'));
             $sisaTunggakanMhs = array_sum(array_column($bulanMatriks, 'nominal_tunggakan'));
             $totalTagihanSemesterMhs = array_sum(array_column($bulanMatriks, 'nominal_tagihan'));
             $tagihanMenunggak = $sisaTunggakanMhs;
 
-            if ($sisaTunggakanMhs <= 0 && $bulanLunasCount === count($daftarBulan)) {
+            if ($sisaTunggakanMhs <= 0 && $bulanMenunggakCount === 0) {
                 $statusKelunasan = 'Lunas';
                 $totalMahasiswaLunas++;
             } elseif ($totalSudahDibayarMhs > 0) {
                 $statusKelunasan = 'Sebagian';
                 $totalMahasiswaMenunggak++;
             } else {
-                $statusKelunasan = 'Menunggak';
-                $totalMahasiswaMenunggak++;
+                $statusKelunasan = ($bulanMenunggakCount > 0) ? 'Menunggak' : 'Lunas';
+                if ($statusKelunasan === 'Lunas') {
+                    $totalMahasiswaLunas++;
+                } else {
+                    $totalMahasiswaMenunggak++;
+                }
             }
 
             $totalPotensiSemua += $totalTagihanSemesterMhs;

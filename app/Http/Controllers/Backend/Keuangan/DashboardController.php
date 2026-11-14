@@ -33,14 +33,21 @@ class DashboardController extends Controller
         // 1. TOP CARDS (ROW 1 - 3 Kolom Sejajar)
         // -----------------------------------------------------------------
         // A. Saldo Akun / Saldo Utama: Total saldo bersih keseluruhan yayasan/kampus (Uang Masuk - Uang Keluar)
+        // ATURAN CUT-OFF: Hanya menjumlahkan pembayaran aktif (is_historical = false).
+        // Transaksi pra-cut-off (Juli - Oktober 2026 yang ditandai Lunas Historis) dikecualikan agar saldo kas riil tidak membengkak.
         $totalPengeluaranAllTime = (float) TransaksiKeuangan::where('jenis_transaksi', 'keluar')
             ->where('status', 'verified')
+            ->where('is_historical', false)
             ->sum('nominal');
 
-        $pemasukanMhsAllTime = (float) Pembayaran::where('status', 'verified')->sum('nominal');
+        $pemasukanMhsAllTime = (float) Pembayaran::where('status', 'verified')
+            ->where('is_historical', false)
+            ->sum('nominal');
+
         $pemasukanInternalAllTime = (float) TransaksiKeuangan::where('jenis_transaksi', 'masuk')
             ->whereNull('pembayaran_id')
             ->where('status', 'verified')
+            ->where('is_historical', false)
             ->sum('nominal');
 
         $totalPemasukanAllTime = $pemasukanMhsAllTime + $pemasukanInternalAllTime;
@@ -101,10 +108,10 @@ class DashboardController extends Controller
             }
         }
 
-        // C. Riwayat Transaksi: Total seluruh transaksi tercatat di sistem (Mahasiswa + Kas Internal)
-        $totalTransaksi = TransaksiKeuangan::where('status', 'verified')->count();
+        // C. Riwayat Transaksi: Total seluruh transaksi aktif tercatat di sistem (Mahasiswa + Kas Internal)
+        $totalTransaksi = TransaksiKeuangan::where('status', 'verified')->where('is_historical', false)->count();
         if ($totalTransaksi === 0) {
-            $totalTransaksi = Pembayaran::count();
+            $totalTransaksi = Pembayaran::where('status', 'verified')->where('is_historical', false)->count();
         }
 
         // -----------------------------------------------------------------
@@ -170,15 +177,17 @@ class DashboardController extends Controller
         // -----------------------------------------------------------------
         // 3. LAPORAN KEUANGAN BULANAN - BARIS 1 (4 KOLOM)
         // -----------------------------------------------------------------
-        // Transaksi pembayaran terverifikasi pada bulan yang dipilih
+        // Transaksi pembayaran terverifikasi aktif pada bulan yang dipilih (is_historical = false)
         // Mencakup alokasi bulan SPP yang sesuai (bulan_alokasi / catatan_alokasi)
         // dan/atau tanggal transaksi kas yang jatuh di bulan terpilih
         $pembayaranBulanIni = Pembayaran::where('status', 'verified')
+            ->where('is_historical', false)
             ->where(function ($q) use ($selectedPeriode, $startOfSelectedMonth, $endOfSelectedMonth) {
                 $q->whereJsonContains('bulan_alokasi', $selectedPeriode)
                   ->orWhere('catatan_alokasi', 'like', "%{$selectedPeriode}%")
                   ->orWhereHas('transaksiKeuangan', function ($tx) use ($startOfSelectedMonth, $endOfSelectedMonth) {
-                      $tx->whereBetween('tanggal_transaksi', [$startOfSelectedMonth, $endOfSelectedMonth]);
+                      $tx->where('is_historical', false)
+                         ->whereBetween('tanggal_transaksi', [$startOfSelectedMonth, $endOfSelectedMonth]);
                   })
                   ->orWhere(function ($fallback) use ($startOfSelectedMonth, $endOfSelectedMonth) {
                       $fallback->whereNull('bulan_alokasi')
@@ -199,6 +208,7 @@ class DashboardController extends Controller
         $pemasukanSppInternal = (float) TransaksiKeuangan::where('jenis_transaksi', 'masuk')
             ->whereNull('pembayaran_id')
             ->where('status', 'verified')
+            ->where('is_historical', false)
             ->whereRaw('LOWER(kategori) LIKE ?', ['%spp%'])
             ->whereBetween('tanggal_transaksi', [$startOfSelectedMonth, $endOfSelectedMonth])
             ->sum('nominal');
@@ -218,22 +228,26 @@ class DashboardController extends Controller
         $pemasukanInternalBulanIni = (float) TransaksiKeuangan::where('jenis_transaksi', 'masuk')
             ->whereNull('pembayaran_id')
             ->where('status', 'verified')
+            ->where('is_historical', false)
             ->whereRaw('LOWER(kategori) NOT LIKE ?', ['%spp%'])
             ->whereBetween('tanggal_transaksi', [$startOfSelectedMonth, $endOfSelectedMonth])
             ->sum('nominal');
 
         $pemasukanNonSppBulanIni = $pemasukanNonSppMhsBulanIni + $pemasukanInternalBulanIni;
 
-        // B. Sisa saldo akumulasi sebelum bulan yang dipilih
+        // B. Sisa saldo akumulasi sebelum bulan yang dipilih (Hanya kas aktif is_historical = false)
         $pengeluaranSebelumnya = (float) TransaksiKeuangan::where('jenis_transaksi', 'keluar')
             ->where('status', 'verified')
+            ->where('is_historical', false)
             ->where('tanggal_transaksi', '<', $startOfSelectedMonth)
             ->sum('nominal');
 
         $pemasukanSebelumnyaMhs = (float) Pembayaran::where('status', 'verified')
+            ->where('is_historical', false)
             ->where(function ($q) use ($startOfSelectedMonth, $selectedPeriode) {
                 $q->whereHas('transaksiKeuangan', function ($tx) use ($startOfSelectedMonth) {
-                    $tx->where('tanggal_transaksi', '<', $startOfSelectedMonth);
+                    $tx->where('is_historical', false)
+                       ->where('tanggal_transaksi', '<', $startOfSelectedMonth);
                 })->orWhere(function ($sub) use ($startOfSelectedMonth, $selectedPeriode) {
                     $sub->whereDoesntHave('transaksiKeuangan')
                         ->where(function ($sub2) use ($startOfSelectedMonth, $selectedPeriode) {
@@ -247,6 +261,7 @@ class DashboardController extends Controller
         $pemasukanSebelumnyaInternal = (float) TransaksiKeuangan::where('jenis_transaksi', 'masuk')
             ->whereNull('pembayaran_id')
             ->where('status', 'verified')
+            ->where('is_historical', false)
             ->where('tanggal_transaksi', '<', $startOfSelectedMonth)
             ->sum('nominal');
 
@@ -257,11 +272,13 @@ class DashboardController extends Controller
         // 3. Total Pengeluaran pada bulan yang dipilih
         $totalPengeluaranBulanIni = (float) TransaksiKeuangan::where('jenis_transaksi', 'keluar')
             ->where('status', 'verified')
+            ->where('is_historical', false)
             ->whereBetween('tanggal_transaksi', [$startOfSelectedMonth, $endOfSelectedMonth])
             ->sum('nominal');
 
-        // 4. Total Tunggakan SPP (Saldo Minus) pada bulan tersebut (Hanya mahasiswa AKTIF)
+        // 4. Total Tunggakan SPP (Saldo Minus) pada bulan tersebut (Hanya mahasiswa AKTIF & Tagihan Aktif)
         $tunggakanSpp = (float) Tagihan::where('status', '!=', 'lunas')
+            ->where('is_historical', false)
             ->whereHas('user', function($u) {
                 $u->where('role', 'mahasiswa')
                   ->where(function($q) {
@@ -294,8 +311,9 @@ class DashboardController extends Controller
             })
             ->count();
 
-        // 2. Mahasiswa Menunggak (memiliki tagihan belum lunas pada periode bulan tersebut, hanya mahasiswa AKTIF)
-        $tagihanBulanTerpilih = Tagihan::whereHas('user', function($u) {
+        // 2. Mahasiswa Menunggak (memiliki tagihan belum lunas pada periode bulan tersebut, hanya mahasiswa AKTIF & tagihan aktif)
+        $tagihanBulanTerpilih = Tagihan::where('is_historical', false)
+            ->whereHas('user', function($u) {
                 $u->where('role', 'mahasiswa')
                   ->where(function($q) {
                       $q->whereNull('status')->orWhereRaw("LOWER(status) = 'aktif'");
@@ -325,11 +343,12 @@ class DashboardController extends Controller
         $totalMahasiswaBertagihan = count($mahasiswaPunyaTagihanBulanIni);
 
         // -----------------------------------------------------------------
-        // 6. RIWAYAT TRANSAKSI TERKINI
+        // 6. RIWAYAT TRANSAKSI TERKINI (Hanya Transaksi Kas Aktif)
         // -----------------------------------------------------------------
-        if (TransaksiKeuangan::where('status', 'verified')->exists()) {
+        if (TransaksiKeuangan::where('status', 'verified')->where('is_historical', false)->exists()) {
             $riwayatTerkini = TransaksiKeuangan::with(['user', 'tagihan'])
                 ->where('status', 'verified')
+                ->where('is_historical', false)
                 ->latest('tanggal_transaksi')
                 ->take(5)
                 ->get();
@@ -337,6 +356,7 @@ class DashboardController extends Controller
             $riwayatTerkini = Pembayaran::with(['user', 'tagihan'])
                 ->has('tagihan')
                 ->where('status', 'verified')
+                ->where('is_historical', false)
                 ->latest('updated_at')
                 ->take(5)
                 ->get();

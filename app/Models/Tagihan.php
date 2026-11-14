@@ -15,7 +15,12 @@ class Tagihan extends Model
         'status',
         'jatuh_tempo',
         'keterangan',
-        'jenis_tagihan'
+        'jenis_tagihan',
+        'is_historical',
+    ];
+
+    protected $casts = [
+        'is_historical' => 'boolean',
     ];
 
     public function user()

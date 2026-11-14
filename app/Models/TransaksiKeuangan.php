@@ -35,6 +35,7 @@ class TransaksiKeuangan extends Model
         'bukti',
         'no_referensi',
         'status',
+        'is_historical',
     ];
 
     protected static function booted()
@@ -86,6 +87,7 @@ class TransaksiKeuangan extends Model
     protected $casts = [
         'tanggal_transaksi' => 'datetime',
         'nominal' => 'decimal:2',
+        'is_historical' => 'boolean',
     ];
 
     /**

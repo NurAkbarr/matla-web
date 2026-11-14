@@ -369,6 +369,16 @@ class RiwayatTransaksiController extends Controller
     {
         $query = TransaksiKeuangan::query()->where('status', 'verified');
 
+        // ATURAN CUT-OFF: Default Buku Kas berjalan hanya menampilkan transaksi kas aktif (is_historical = false)
+        // Transaksi historis masa lalu (Juli - Oktober 2026 Opsi A) dikecualikan agar tidak menggelembungkan buku kas berjalan.
+        if ($request->input('tipe_data') === 'historis') {
+            $query->where('is_historical', true);
+        } elseif ($request->input('tipe_data') === 'semua') {
+            // Tampilkan semua (aktif + historis)
+        } else {
+            $query->where('is_historical', false);
+        }
+
         // Search by kode_transaksi, subjek, deskripsi, no_referensi, or user name/nim
         if ($request->filled('search')) {
             $search = trim($request->input('search'));

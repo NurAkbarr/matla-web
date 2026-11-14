@@ -280,9 +280,11 @@
                     @foreach($item['matriks_bulan'] as $m)
                         <td style="text-align: center;">
                             @if($m['is_lunas'])
-                                <span class="check-lunas">✔</span>
+                                <span class="check-lunas">✔{{ !empty($m['is_historis']) ? '*' : '' }}</span>
                             @elseif(!empty($m['is_sebagian']))
                                 <span class="check-sebagian" title="Sebagian: Rp {{ number_format($m['nominal_bayar'], 0, ',', '.') }}">◐</span>
+                            @elseif(!empty($m['is_tunggakan_aktif']))
+                                <span style="color: #dc2626; font-weight: bold; font-size: 8pt;" title="Tunggakan Aktif">!</span>
                             @else
                                 <span class="check-empty">-</span>
                             @endif
