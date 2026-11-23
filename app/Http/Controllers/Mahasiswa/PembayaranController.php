@@ -60,6 +60,18 @@ class PembayaranController extends Controller
             return back()->withErrors(['jenis_pembayaran' => 'Tagihan ini wajib lunas (sekali bayar) dan tidak dapat dicicil.'])->withInput();
         }
 
+        if (strtolower((string) $tagihan->status) === 'lunas' || (float) $tagihan->sisa_tagihan <= 0) {
+            return back()->withErrors(['nominal' => 'Tagihan ini sudah lunas dan tidak memerlukan konfirmasi pembayaran lagi.']);
+        }
+
+        if (Pembayaran::where('tagihan_id', $tagihan->id)->where('status', 'pending')->exists()) {
+            return back()->withErrors(['nominal' => 'Masih ada konfirmasi pembayaran yang sedang menunggu verifikasi untuk tagihan ini.']);
+        }
+
+        if ($request->jenis_pembayaran === 'cicilan' && (float) $request->nominal > (float) $tagihan->sisa_tagihan) {
+            return back()->withErrors(['nominal' => 'Nominal cicilan tidak boleh melebihi sisa tagihan (Rp ' . number_format((float) $tagihan->sisa_tagihan, 0, ',', '.') . ').'])->withInput();
+        }
+
         $nominal = $request->nominal;
         // Strict validation: if Lunas, force the nominal to match remaining bill exactly
         if ($request->jenis_pembayaran === 'lunas') {

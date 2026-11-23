@@ -216,7 +216,15 @@ class DashboardController extends Controller
             "Expires"             => "0"
         ];
 
-        $callback = function() use($users, $columns) {
+        $neutralizeFormula = static function ($value) {
+            $str = (string) ($value ?? '');
+            if ($str !== '' && in_array($str[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+                return "'" . $str;
+            }
+            return $str;
+        };
+
+        $callback = function() use($users, $columns, $neutralizeFormula) {
             $file = fopen('php://output', 'w');
             // Menulis UTF-8 BOM agar Excel di Windows membaca karakter & format dengan tepat
             fprintf($file, chr(0xEF).chr(0xBB).chr(0xBF));
@@ -229,14 +237,14 @@ class DashboardController extends Controller
 
                 fputcsv($file, [
                     $nimFormatted,
-                    $user->name,
-                    $user->email,
+                    $neutralizeFormula($user->name),
+                    $neutralizeFormula($user->email),
                     $phoneFormatted,
-                    $user->education['program_studi'] ?? '',
-                    $user->angkatan ?? '',
+                    $neutralizeFormula($user->education['program_studi'] ?? ''),
+                    $neutralizeFormula($user->angkatan ?? ''),
                     $user->semester ?? '',
-                    $user->status ?? 'AKTIF',
-                    $user->jenis_kelamin ?? ''
+                    $neutralizeFormula($user->status ?? 'AKTIF'),
+                    $neutralizeFormula($user->jenis_kelamin ?? '')
                 ]);
             }
             fclose($file);
@@ -415,13 +423,18 @@ class DashboardController extends Controller
                 $user = User::where('nim', $nimValue)->first();
             }
 
+            // Jangan pernah menimpa akun non-mahasiswa (admin/super_admin/dosen/keuangan) via impor CSV mahasiswa
+            if ($user && $user->role !== 'mahasiswa') {
+                continue;
+            }
+
             $isNew = false;
             if (!$user) {
                 $isNew = true;
                 $user = new User();
                 $user->email = $email;
                 $user->role = 'mahasiswa';
-                $user->password = \Illuminate\Support\Facades\Hash::make('password123');
+                $user->password = \Illuminate\Support\Facades\Hash::make(\Illuminate\Support\Str::password(12, true, true, false, false));
             }
 
             $user->name = $nama;

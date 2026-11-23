@@ -72,6 +72,13 @@ class AssignmentController extends Controller
             'questions.*.options' => 'nullable|array',
             'questions.*.options.*.text' => 'required_with:questions.*.options|string',
         ]);
+
+        if (Auth::user()->role === 'dosen') {
+            $teachesCourse = Auth::user()->jadwals()->where('mata_kuliah_id', $request->mata_kuliah_id)->exists();
+            if (!$teachesCourse) {
+                abort(403, 'Anda hanya dapat membuat tugas untuk mata kuliah yang Anda ampu.');
+            }
+        }
  
         $filePath = null;
         if ($request->type === 'upload' && $request->hasFile('file_attachment')) {
@@ -173,6 +180,13 @@ class AssignmentController extends Controller
             'questions.*.options' => 'nullable|array',
             'questions.*.options.*.text' => 'required_with:questions.*.options|string',
         ]);
+
+        if (Auth::user()->role === 'dosen') {
+            $teachesCourse = Auth::user()->jadwals()->where('mata_kuliah_id', $request->mata_kuliah_id)->exists();
+            if (!$teachesCourse) {
+                abort(403, 'Anda hanya dapat mengubah tugas untuk mata kuliah yang Anda ampu.');
+            }
+        }
  
         $filePath = $assignment->file_path;
         if ($request->type === 'upload' && $request->hasFile('file_attachment')) {
@@ -277,6 +291,10 @@ class AssignmentController extends Controller
      */
     public function grade(Request $request, AssignmentSubmission $submission)
     {
+        if (Auth::user()->role === 'dosen' && (!$submission->assignment || $submission->assignment->created_by !== Auth::id())) {
+            abort(403, 'Anda tidak berwenang menilai tugas ini.');
+        }
+
         $request->validate([
             'score' => 'required|integer|min:0|max:100',
             'feedback' => 'nullable|string',

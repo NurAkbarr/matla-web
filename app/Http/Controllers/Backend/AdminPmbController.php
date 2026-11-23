@@ -92,10 +92,11 @@ class AdminPmbController extends Controller
             
             if (!$userExists) {
                 try {
+                    $initialPassword = \Illuminate\Support\Str::password(12, true, true, false, false);
                     User::create([
                         'name' => $registration->full_name,
                         'email' => $registration->email,
-                        'password' => Hash::make('password123'), // Default password
+                        'password' => Hash::make($initialPassword),
                         'role' => 'mahasiswa',
                         'status' => 'AKTIF',
                         'phone' => $registration->whatsapp_number,
@@ -103,7 +104,7 @@ class AdminPmbController extends Controller
                         'angkatan' => date('Y'),
                         'semester' => 1,
                     ]);
-                    $message = 'Status berhasil diperbarui & Akun Mahasiswa otomatis dibuat (Password: password123)';
+                    $message = "Status berhasil diperbarui & Akun Mahasiswa otomatis dibuat (Password acak awal: {$initialPassword})";
                 } catch (\Exception $e) {
                     return redirect()->back()->with('error', 'Status diperbarui, tapi gagal membuat akun mahasiswa otomatis: ' . $e->getMessage());
                 }
@@ -128,11 +129,13 @@ class AdminPmbController extends Controller
         try {
             DB::beginTransaction();
 
+            $initialPassword = \Illuminate\Support\Str::password(12, true, true, false, false);
+
             // Create User Account
             $user = User::create([
                 'name' => $registration->full_name,
                 'email' => $registration->email,
-                'password' => Hash::make('matla123'), // Default Password
+                'password' => Hash::make($initialPassword),
                 'role' => 'mahasiswa',
                 'status' => 'AKTIF',
                 'phone' => $registration->whatsapp_number,
@@ -146,7 +149,7 @@ class AdminPmbController extends Controller
 
             DB::commit();
 
-            return redirect()->back()->with('success', 'Akun Mahasiswa berhasil dibuat! Mahasiswa bisa login dengan email mereka dan password default: matla123');
+            return redirect()->back()->with('success', "Akun Mahasiswa berhasil dibuat! Mahasiswa bisa login dengan email mereka dan password acak awal: {$initialPassword}");
 
         } catch (\Exception $e) {
             DB::rollBack();

@@ -76,11 +76,8 @@ class NotificationController extends Controller
      */
     public function markAsRead(Request $request, $id)
     {
-        $notif = KeuanganNotification::find($id);
-
-        if ($notif) {
-            $notif->markAsRead();
-        }
+        $notif = KeuanganNotification::forRole('keuangan')->findOrFail($id);
+        $notif->markAsRead();
 
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
@@ -90,7 +87,18 @@ class NotificationController extends Controller
             ]);
         }
 
-        $targetUrl = ($notif && !empty($notif->url)) ? $notif->url : route('backend.keuangan.verifikasi.index');
+        $defaultUrl = route('backend.keuangan.verifikasi.index');
+        $targetUrl = $defaultUrl;
+        if (!empty($notif->url)) {
+            $parsed = parse_url($notif->url);
+            $appHost = parse_url((string) config('app.url'), PHP_URL_HOST);
+            $isRelative = empty($parsed['host']) && empty($parsed['scheme']) && str_starts_with($notif->url, '/') && !str_starts_with($notif->url, '//');
+            $isSameOrigin = !empty($parsed['host']) && $parsed['host'] === $appHost && in_array($parsed['scheme'] ?? '', ['http', 'https'], true);
+            if ($isRelative || $isSameOrigin) {
+                $targetUrl = $notif->url;
+            }
+        }
+
         return redirect($targetUrl);
     }
 

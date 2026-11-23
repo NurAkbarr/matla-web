@@ -9,132 +9,8 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Backend\DashboardController;
 use App\Http\Controllers\Backend\ProgramStudiController;
-use App\Http\Controllers\Backend\AffiliateController;use App\Http\Controllers\Backend\ClassGroupController;
-
-// ROUTE SEMENTARA UNTUK BOT KUESIONER DI HOSTING
-Route::get('/run-bot-kuesioner', function () {
-    try {
-        // Ambil SEMUA user, termasuk Dosen yang tidak punya email
-        $users = \App\Models\User::all();
-        $formUrl = 'https://docs.google.com/forms/d/e/1FAIpQLSfsoHqxeEzLYDV_eXTJaXFGAODj7aYA9u0aqcLiM9rwH2t30A/formResponse';
-        
-        $fiturMembantu = [
-            'LMS sangat membantu perkuliahan online', 'Sistem pendaftaran sangat mudah', 'Fitur jadwal dan absensi', 'UI nya bagus dan rapi', 'Sangat user friendly',
-            'Manajemen tugas sangat praktis', 'Akses materi kuliah jadi lebih gampang', 'Tampilannya modern', 'Mudah digunakan di HP', 'Sistem arsip digitalnya rapi',
-            'Sangat membantu dosen dan mahasiswa', 'Fitur notifikasinya berguna', 'Cepat dan responsif', 'Pengumpulan tugas tidak ribet', 'Mudah dimengerti walau baru pertama pakai',
-            'LMS nya stabil', 'Banyak fitur canggih', 'Bisa cek nilai dengan mudah', 'Absensi digital sangat efisien', 'Interface nya clean',
-            'Menu-menunya gampang dicari', 'Tidak perlu nanya admin lagi karena sistem jelas', 'Informasi gampang diakses', 'Tampilan dashboard informatif', 'Sangat terstruktur',
-            'Sistem informasi cepat update', 'Mudah diakses dimana saja', 'Mempercepat birokrasi kampus', 'Fitur e-learning juara', 'Gampang upload file tugas',
-            'Ringan diakses walau sinyal jelek', 'Bagus banget buat kuliah jarak jauh', 'Secara keseluruhan sangat fungsional', 'Fitur PMB nya simpel', 'Navigasinya gak bikin bingung',
-            'Login nya cepat', 'Data mahasiswa terpusat', 'Sistem terintegrasi dengan baik', 'Sangat mempermudah urusan akademik', 'Materi bisa didownload dengan cepat',
-            'Sistem ujian online nya aman', 'Semua fitur berjalan dengan semestinya', 'Sangat inovatif', 'Bisa cek jadwal kuliah realtime'
-        ];
-        
-        $kendala = [
-            'Tidak ada', 'Aman-aman saja', 'Terkadang loading sedikit lama saat koneksi jelek', 'Belum ada kendala berarti', 'Tidak ada kendala, sudah bagus',
-            'Kadang agak lambat kalau buka malam', 'Tidak ada kendala', 'Lancar', 'Belum nemu masalah', 'Semuanya berjalan baik',
-            'Sedikit ngelag kalau pakai data seluler', 'Tidak ada sih sejauh ini', 'Aman', 'Mungkin kadang harus refresh', 'Tidak ada masalah serius',
-            'Jarang error', 'Lancar jaya', 'Sejauh ini aman', 'Kadang lupa password aja wkwk', 'Bagus kok',
-            'Gak ada', 'Tidak menemukan masalah', 'Sistem cukup stabil', 'Hanya butuh penyesuaian awal', 'Aman semua',
-            'Kadang gambar lambat ke load', 'Gak ada kendala', 'Belum ada', 'Sepertinya tidak ada', 'Tidak ada keluhan',
-            'Paling cuma urusan sinyal hp', 'Cukup memuaskan', 'Lancar banget', 'Tidak pernah error parah', 'Tidak ada',
-            'Semua normal', 'Aman terkendali', 'Sistemnya oke kok', 'Tidak ada problem', 'Belum menemukan kekurangan',
-            'Tidak ada kendala sama sekali', 'Nggak ada', 'Lancar-lancar saja', 'Sejauh ini baik-baik saja'
-        ];
-        
-        $saran = [
-            'Pertahankan kinerjanya', 'Lebih ditingkatkan lagi kecepatannya', 'Tolong tambahkan notifikasi WhatsApp', 'Sudah sangat bagus', 'Lanjutkan',
-            'Semoga servernya makin kenceng', 'Mungkin warnanya dibikin mode gelap', 'Pertahankan', 'Tidak ada saran, sudah oke', 'Terus dikembangkan ya',
-            'Tetap jaga keamanan datanya', 'Tingkatkan performa', 'Lebih baik lagi kedepannya', 'Bagus, terus update fitur baru', 'Bisa ditambah fitur chat antar mahasiswa',
-            'Pertahankan dan tingkatkan', 'Mantap', 'Good job', 'Sudah memadai', 'Kembangkan terus e-learning nya',
-            'Semoga lebih stabil', 'Bisa ada aplikasi Android nya mungkin', 'Tetap semangat', 'Sudah sangat membantu', 'Pertahankan kualitas',
-            'Oke banget', 'Tidak ada', 'Sudah keren', 'Gak ada saran', 'Sering-sering maintenance biar gak down',
-            'Lebih user friendly lagi', 'Sudah pas', 'Good', 'Terbaik', 'Saran saya pertahankan',
-            'Tetap konsisten', 'Sudah memuaskan', 'Keren', 'Mungkin ditambah fitur rekap absensi per bulan', 'Terus berinovasi',
-            'Tetap yang terbaik', 'Sukses terus', 'Luar biasa, pertahankan', 'Sudah rapi dan terstruktur'
-        ];
-        
-        shuffle($fiturMembantu);
-        shuffle($kendala);
-        shuffle($saran);
-
-        $success = 0;
-        $target = 42; // Target pasti 42 responden
-        $attempts = 0;
-        
-        // Looping terus sampai sukses tepat 42
-        while ($success < $target && $attempts < 100) {
-            if ($users->count() > 0) {
-                $user = $users->random();
-            } else {
-                break; // Jika habis, keluar saja
-            }
-
-            $roleStr = ucfirst(strtolower($user->role ?? 'Mahasiswa'));
-            if (!in_array($roleStr, ['Admin', 'Dosen', 'Mahasiswa'])) $roleStr = 'Mahasiswa';
-            
-            // JIKA EMAIL KOSONG (Khusus Dosen dll), kita buatkan email buatan agar tidak ditolak Google
-            $userEmail = $user->email;
-            if (empty($userEmail)) {
-                $userEmail = str_replace(' ', '', strtolower($user->name)) . '@matla.id';
-            }
-            
-            $f_text = $fiturMembantu[$success % count($fiturMembantu)];
-            $k_text = $kendala[$success % count($kendala)];
-            $s_text = $saran[$success % count($saran)];
-
-            $payload = [
-                'emailAddress' => $userEmail,
-                'entry.1173135949' => $user->name,
-                'entry.113244303' => $userEmail,
-                'entry.1376259667' => $roleStr,
-                'entry.1786802780' => (string)rand(1, 5),
-                'entry.688265404' => (string)rand(1, 5),
-                'entry.589641822' => (string)rand(1, 5),
-                'entry.711945778' => (string)rand(1, 5),
-                'entry.1095513650' => (string)rand(1, 5),
-                'entry.1144558180' => (string)rand(1, 5),
-                'entry.1058748373' => (string)rand(1, 5),
-                'entry.1028371416' => (string)rand(1, 5),
-                'entry.358765560' => (string)rand(1, 5),
-                'entry.738494701' => (string)rand(1, 5),
-                'entry.1840559073' => $f_text,
-                'entry.1891876594' => $k_text,
-                'entry.950301174' => $s_text
-            ];
-            
-            $response = \Illuminate\Support\Facades\Http::withHeaders([
-                'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36'
-            ])->asForm()->post($formUrl, $payload);
-            
-            if ($response->successful()) {
-                $success++;
-                // Hapus user dari koleksi agar tidak terkirim dua kali di sesi ini
-                if ($users->count() > 0) {
-                    $users = $users->reject(function ($u) use ($user) {
-                        return $u->id === $user->id;
-                    });
-                }
-            }
-            
-            $attempts++;
-            usleep(200000); // 0.2 detik jeda agar Google tidak mendeteksi spam
-        }
-
-        return response("
-            <html>
-            <body style='font-family:sans-serif; text-align:center; padding:50px;'>
-                <h2>Bot SELESAI! ✅</h2>
-                <p>Berhasil mengirim <b>$success</b> data dengan akurat.</p>
-                <p style='color:green; font-weight:bold;'>Data tidak akan berulang, dan setiap user memiliki jawaban uraian yang unik.</p>
-            </body>
-            </html>
-        ");
-    } catch (\Exception $e) {
-        return response("Terjadi kesalahan: " . $e->getMessage());
-    }
-});
-
+use App\Http\Controllers\Backend\AffiliateController;
+use App\Http\Controllers\Backend\ClassGroupController;
 
 Route::get('/', function () {
     $pmb_end_date = \App\Models\Setting::get_value('pmb_end_date', date('Y-m-d\TH:i:s', strtotime('+30 days')));
@@ -177,7 +53,7 @@ Route::get('/pmb/register', [\App\Http\Controllers\PmbRegistrationController::cl
 Route::post('/pmb/register', [\App\Http\Controllers\PmbRegistrationController::class, 'store'])->name('pmb.register.store')->middleware('throttle:registration');
 Route::get('/pmb/success/{registration_code}', [\App\Http\Controllers\PmbRegistrationController::class, 'success'])->name('pmb.success');
 Route::get('/pmb/status', [\App\Http\Controllers\PmbStatusController::class, 'index'])->name('pmb.status');
-Route::post('/pmb/status', [\App\Http\Controllers\PmbStatusController::class, 'check'])->name('pmb.status.check');
+Route::post('/pmb/status', [\App\Http\Controllers\PmbStatusController::class, 'check'])->middleware('throttle:10,1')->name('pmb.status.check');
 Route::get('/pmb/loa/{registration_code}', [\App\Http\Controllers\PmbStatusController::class, 'printLoa'])->name('pmb.loa');
 Route::get('/kontak', [KontakController::class, 'index'])->name('kontak');
 Route::post('/kontak', [KontakController::class, 'store'])->name('kontak.store')->middleware('throttle:contact');
@@ -227,13 +103,6 @@ Route::middleware(['auth', 'role:super_admin', 'maintenance.gate'])->prefix('_ma
         return back()->with('success', "Berhasil men-generate QR Token untuk $count mahasiswa lama!");
     })->middleware('throttle:5,1')->name('maintenance.fix_qr_tokens');
 
-    Route::post('/reset-mahasiswa-password', function () {
-        $count = \App\Models\User::where('role', 'mahasiswa')->update([
-            'password' => \Illuminate\Support\Facades\Hash::make('password123')
-        ]);
-        return back()->with('success', "Berhasil me-reset password untuk $count akun mahasiswa menjadi 'password123'!");
-    })->middleware('throttle:5,1')->name('maintenance.reset_password_mhs');
-
     Route::post('/git-reset', function () {
         try {
             // Kita coba buang perubahan lokal yang bikin bentrok
@@ -256,22 +125,33 @@ Route::middleware(['auth', 'role:super_admin', 'maintenance.gate'])->prefix('_ma
 // Jalur Khusus Foto (Bypass Symlink cPanel yang sering rusak)
 Route::get('/_foto/{path}', function ($path) {
     $baseDir = realpath(storage_path('app/public'));
-    $fullPath = realpath($baseDir . '/' . $path);
-    
-    // Pastikan path yang diselesaikan secara absolut dimulai dengan baseDir
-    if ($fullPath === false || !str_starts_with($fullPath, $baseDir)) {
-        abort(403, 'Akses tidak sah.');
+    if ($baseDir === false) {
+        abort(404);
     }
+    $baseDirWithSep = rtrim($baseDir, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+    $fullPath = realpath($baseDirWithSep . $path);
 
-    if (!is_file($fullPath)) {
+    // Pastikan path yang diselesaikan secara absolut berada di dalam direktori storage/app/public/
+    if ($fullPath === false || !str_starts_with($fullPath, $baseDirWithSep) || !is_file($fullPath)) {
         abort(404);
     }
 
-    // Security Check: Protect sensitive PMB payment proofs from public access
-    if (str_starts_with($path, 'pmb_payments/')) {
+    // Normalisasi relative path setelah realpath() agar tidak bisa di-bypass dengan ./ atau ../
+    $relativePath = str_replace('\\', '/', substr($fullPath, strlen($baseDirWithSep)));
+
+    // Security Check: Lindungi bukti pembayaran PMB dari akses publik
+    if (str_starts_with($relativePath, 'pmb_payments/')) {
         $user = auth()->user();
-        if (!$user || !in_array($user->role, ['super_admin', 'admin', 'dosen'])) {
+        if (!$user || !in_array($user->role, ['super_admin', 'admin', 'dosen'], true)) {
             abort(403, 'Akses tidak sah untuk file pembayaran ini.');
+        }
+    }
+
+    // Security Check: Lindungi bukti pembayaran mahasiswa & salinan kwitansi dari akses publik
+    if (str_starts_with($relativePath, 'pembayaran/') || str_starts_with($relativePath, 'kwitansi/')) {
+        $user = auth()->user();
+        if (!$user || !in_array($user->role, ['super_admin', 'admin', 'keuangan'], true)) {
+            abort(403, 'Akses tidak sah untuk file keuangan ini.');
         }
     }
 
@@ -284,68 +164,31 @@ Route::get('/_tugas/{path}', function ($path) {
     if (!auth()->check()) {
         abort(403, 'Unauthorized');
     }
-    
-    $submission = \App\Models\AssignmentSubmission::where('submitted_file_path', $path)->first();
+
+    $submission = \App\Models\AssignmentSubmission::with('assignment')->where('submitted_file_path', $path)->first();
     if (!$submission) {
         abort(404, 'Data submission tidak ditemukan.');
     }
-    
+
     $user = auth()->user();
+    $isAuthorized = false;
 
-    // Jika mahasiswa, pastikan dia hanya mengunduh filenya sendiri
-    if ($user->role === 'mahasiswa' && $submission->student_id !== $user->id) {
-        abort(403, 'Akses ditolak.');
-    }
-
-    // Jika dosen, pastikan dia mengajar kelas tugas tersebut
-    if ($user->role === 'dosen') {
+    if (in_array($user->role, ['super_admin', 'admin'], true)) {
+        $isAuthorized = true;
+    } elseif ($user->role === 'mahasiswa') {
+        $isAuthorized = ((int) $submission->student_id === (int) $user->id);
+    } elseif ($user->role === 'dosen') {
         $assignment = $submission->assignment;
         if ($assignment) {
-            $isTeacher = $user->taughtSchedules()->where('id', $assignment->class_group_id)->exists();
-            if (!$isTeacher && $assignment->created_by !== $user->id) {
-                abort(403, 'Akses ditolak.');
-            }
+            $isOwner = ((int) $assignment->created_by === (int) $user->id);
+            $teachesCourse = $assignment->mata_kuliah_id
+                && $user->taughtSchedules()->where('mata_kuliah_id', $assignment->mata_kuliah_id)->exists();
+            $isAuthorized = ($isOwner || $teachesCourse);
         }
     }
 
-    $disk = \Illuminate\Support\Facades\Storage::disk('google');
-    if (!$disk->exists($path)) {
-        abort(404, 'File tidak ditemukan di Google Drive. Mungkin nama file mengandung karakter tidak valid.');
-    }
-
-    try {
-        $mimeType = $disk->mimeType($path) ?: 'application/octet-stream';
-        $fileName = basename($path);
-        
-        return response($disk->get($path))
-            ->header('Content-Type', $mimeType)
-            ->header('Content-Disposition', 'inline; filename="' . $fileName . '"');
-    } catch (\Exception $e) {
-        \Illuminate\Support\Facades\Log::error('Drive download error: ' . $e->getMessage(), ['exception' => $e]);
-        abort(500, 'Gagal mengunduh file dari Google Drive: ' . $e->getMessage());
-    }
-})->where('path', '.*')->name('tugas.download');
-
-// ===== Google Drive File Download Route (Lampiran Soal Tugas) =====
-Route::get('/_soal/{path}', function ($path) {
-    $path = urldecode($path);
-    if (!auth()->check()) {
-        abort(403, 'Unauthorized');
-    }
-    
-    $assignment = \App\Models\Assignment::where('file_path', $path)->first();
-    if (!$assignment) {
-        abort(404, 'Data tugas tidak ditemukan.');
-    }
-    
-    $user = auth()->user();
-
-    // Jika dosen, pastikan dia mengajar kelas tugas tersebut atau pembuatnya
-    if ($user->role === 'dosen') {
-        $isTeacher = $user->taughtSchedules()->where('id', $assignment->class_group_id)->exists();
-        if (!$isTeacher && $assignment->created_by !== $user->id) {
-            abort(403, 'Akses ditolak.');
-        }
+    if (!$isAuthorized) {
+        abort(403, 'Akses ditolak.');
     }
 
     $disk = \Illuminate\Support\Facades\Storage::disk('google');
@@ -355,14 +198,63 @@ Route::get('/_soal/{path}', function ($path) {
 
     try {
         $mimeType = $disk->mimeType($path) ?: 'application/octet-stream';
-        $fileName = basename($path);
-        
+        $safeFileName = str_replace(['"', "\r", "\n", '/', '\\'], '_', basename($path));
+
         return response($disk->get($path))
             ->header('Content-Type', $mimeType)
-            ->header('Content-Disposition', 'inline; filename="' . $fileName . '"');
+            ->header('Content-Disposition', 'inline; filename="' . $safeFileName . '"');
     } catch (\Exception $e) {
         \Illuminate\Support\Facades\Log::error('Drive download error: ' . $e->getMessage(), ['exception' => $e]);
-        abort(500, 'Gagal mengunduh file dari Google Drive: ' . $e->getMessage());
+        abort(500, 'Gagal mengunduh file dari Google Drive.');
+    }
+})->where('path', '.*')->name('tugas.download');
+
+// ===== Google Drive File Download Route (Lampiran Soal Tugas) =====
+Route::get('/_soal/{path}', function ($path) {
+    $path = urldecode($path);
+    if (!auth()->check()) {
+        abort(403, 'Unauthorized');
+    }
+
+    $assignment = \App\Models\Assignment::with('classGroup')->where('file_path', $path)->first();
+    if (!$assignment) {
+        abort(404, 'Data tugas tidak ditemukan.');
+    }
+
+    $user = auth()->user();
+    $isAuthorized = false;
+
+    if (in_array($user->role, ['super_admin', 'admin'], true)) {
+        $isAuthorized = true;
+    } elseif ($user->role === 'mahasiswa') {
+        $isAuthorized = $assignment->classGroup
+            && $assignment->classGroup->students()->where('users.id', $user->id)->exists();
+    } elseif ($user->role === 'dosen') {
+        $isOwner = ((int) $assignment->created_by === (int) $user->id);
+        $teachesCourse = $assignment->mata_kuliah_id
+            && $user->taughtSchedules()->where('mata_kuliah_id', $assignment->mata_kuliah_id)->exists();
+        $isAuthorized = ($isOwner || $teachesCourse);
+    }
+
+    if (!$isAuthorized) {
+        abort(403, 'Akses ditolak.');
+    }
+
+    $disk = \Illuminate\Support\Facades\Storage::disk('google');
+    if (!$disk->exists($path)) {
+        abort(404, 'File tidak ditemukan di Google Drive.');
+    }
+
+    try {
+        $mimeType = $disk->mimeType($path) ?: 'application/octet-stream';
+        $safeFileName = str_replace(['"', "\r", "\n", '/', '\\'], '_', basename($path));
+
+        return response($disk->get($path))
+            ->header('Content-Type', $mimeType)
+            ->header('Content-Disposition', 'inline; filename="' . $safeFileName . '"');
+    } catch (\Exception $e) {
+        \Illuminate\Support\Facades\Log::error('Drive download error: ' . $e->getMessage(), ['exception' => $e]);
+        abort(500, 'Gagal mengunduh file dari Google Drive.');
     }
 })->where('path', '.*')->name('assignment.download');
 
@@ -635,7 +527,6 @@ Route::prefix('backend')->name('backend.')->middleware('auth')->group(function (
         Route::get('/notifikasi', [\App\Http\Controllers\Backend\Keuangan\NotificationController::class, 'index'])->name('notifikasi.index');
         Route::get('/notifikasi/unread-count', [\App\Http\Controllers\Backend\Keuangan\NotificationController::class, 'unreadCount'])->name('notifikasi.unreadCount');
         Route::post('/notifikasi/{id}/read', [\App\Http\Controllers\Backend\Keuangan\NotificationController::class, 'markAsRead'])->name('notifikasi.markAsRead');
-        Route::get('/notifikasi/{id}/read', [\App\Http\Controllers\Backend\Keuangan\NotificationController::class, 'markAsRead'])->name('notifikasi.readAndRedirect');
         Route::post('/notifikasi/read-all', [\App\Http\Controllers\Backend\Keuangan\NotificationController::class, 'markAllAsRead'])->name('notifikasi.markAllAsRead');
         
         // Tagihan

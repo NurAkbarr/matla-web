@@ -25,3 +25,12 @@ Thumbs.db
 
 # Google Drive Service Account Credentials (SENSITIVE - DO NOT COMMIT)
 google-credentials.json
+
+# AI Agent Skills & Security Audit Outputs (DO NOT COMMIT)
+.agents/skills/
+security-audit-output/
+REPORT.md
+FINDINGS-DETAIL.md
+NEEDS-VALIDATION.md
+findings.json
+coverage-ledger.json

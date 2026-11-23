@@ -220,12 +220,16 @@
 
                 <div x-show="show" x-collapse x-cloak class="pt-8 space-y-4">
                     <div class="space-y-1">
+                        <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Password Saat Ini</label>
+                        <input type="password" name="current_password" autocomplete="current-password" class="w-full px-5 py-3 bg-gray-50 border border-transparent rounded-xl focus:border-red-500 outline-none text-sm font-medium" placeholder="Masukkan password saat ini">
+                    </div>
+                    <div class="space-y-1">
                         <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Password Baru</label>
-                        <input type="password" name="password" class="w-full px-5 py-3 bg-gray-50 border border-transparent rounded-xl focus:border-red-500 outline-none text-sm font-medium" placeholder="••••••••">
+                        <input type="password" name="password" autocomplete="new-password" class="w-full px-5 py-3 bg-gray-50 border border-transparent rounded-xl focus:border-red-500 outline-none text-sm font-medium" placeholder="••••••••">
                     </div>
                     <div class="space-y-1">
                         <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Konfirmasi Password</label>
-                        <input type="password" name="password_confirmation" class="w-full px-5 py-3 bg-gray-50 border border-transparent rounded-xl focus:border-red-500 outline-none text-sm font-medium" placeholder="••••••••">
+                        <input type="password" name="password_confirmation" autocomplete="new-password" class="w-full px-5 py-3 bg-gray-50 border border-transparent rounded-xl focus:border-red-500 outline-none text-sm font-medium" placeholder="••••••••">
                     </div>
                 </div>
             </div>

@@ -21,6 +21,16 @@ class RoleMiddleware
 
         $user = \Illuminate\Support\Facades\Auth::user();
 
+        if (!empty($user->status) && strtoupper(trim($user->status)) !== 'AKTIF') {
+            \Illuminate\Support\Facades\Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect('login')->withErrors([
+                'login' => 'Akun Anda tidak aktif. Silakan hubungi administrator.',
+            ]);
+        }
+
         if (in_array($user->role, $roles)) {
             return $next($request);
         }

@@ -28,19 +28,21 @@ class LoginController extends Controller
 
         $remember = $request->has('remember');
 
-        $userCheck = \App\Models\User::where($loginField, $input['login'])->first();
-
-        if (!$userCheck) {
-            return back()->withErrors([
-                'login' => 'Email/Nomor Telepon atau password salah.',
-            ])->with('error', 'Email/Nomor Telepon atau password salah.')->onlyInput('login');
-        }
-
         if (Auth::attempt($credentials, $remember)) {
+            $user = Auth::user();
+
+            if (!empty($user->status) && strtoupper(trim($user->status)) !== 'AKTIF') {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return back()->withErrors([
+                    'login' => 'Akun Anda tidak aktif. Silakan hubungi administrator.',
+                ])->with('error', 'Akun Anda tidak aktif. Silakan hubungi administrator.')->onlyInput('login');
+            }
+
             $request->session()->regenerate();
 
-            $user = Auth::user();
-            
             // Redirect based on role
             return redirect()->intended($this->getRedirectPath($user->role));
         }

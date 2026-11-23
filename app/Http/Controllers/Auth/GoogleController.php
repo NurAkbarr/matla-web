@@ -23,7 +23,7 @@ class GoogleController extends Controller
     /**
      * Obtain the user information from Google.
      */
-    public function handleGoogleCallback()
+    public function handleGoogleCallback(Request $request)
     {
         try {
             $googleUser = Socialite::driver('google')->user();
@@ -33,27 +33,31 @@ class GoogleController extends Controller
 
             if ($user) {
                 // Check if user is active
-                if ($user->status !== 'AKTIF') {
+                if (strtoupper(trim((string) $user->status)) !== 'AKTIF') {
                     return redirect()->route('login')->with('error', 'Akun Anda tidak aktif. Silakan hubungi admin.');
                 }
 
-                // Update google_id if it's empty
+                // Bind or verify immutable google_id explicitly (outside mass-assignment)
                 if (empty($user->google_id)) {
-                    $user->update([
-                        'google_id' => $googleUser->id,
-                    ]);
+                    $user->google_id = $googleUser->id;
+                    $user->save();
+                } elseif ((string) $user->google_id !== (string) $googleUser->id) {
+                    return redirect()->route('login')->with('error', 'Akun Google tidak sesuai dengan identitas yang terikat pada akun ini.');
                 }
 
-                // Log the user in
+                // Log the user in & regenerate session to prevent session fixation
                 Auth::login($user);
+                $request->session()->regenerate();
 
                 // Redirect based on role
                 if ($user->role == 'super_admin' || $user->role == 'admin') {
                     return redirect()->route('backend.admin.dashboard');
-                } else if ($user->role == 'mahasiswa') {
+                } elseif ($user->role == 'mahasiswa') {
                     return redirect()->route('backend.mahasiswa.dashboard');
-                } else if ($user->role == 'dosen') {
+                } elseif ($user->role == 'dosen') {
                     return redirect()->route('backend.dosen.dashboard');
+                } elseif ($user->role == 'keuangan') {
+                    return redirect()->route('backend.keuangan.dashboard');
                 } else {
                     return redirect('/');
                 }

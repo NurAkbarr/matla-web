@@ -91,16 +91,20 @@ class ElearningController extends Controller
             ->first();
 
         if ($log) {
-            // Only update if the new watch time is greater
-            if ($request->detik_ditonton > $log->detik_ditonton) {
-                $log->detik_ditonton = $request->detik_ditonton;
+            // Batasi penambahan detik_ditonton agar tidak melampaui waktu aktual yang berlalu sejak sesi tontonan dimulai
+            $elapsedSinceStart = $log->created_at ? max(0, (int) $log->created_at->diffInSeconds(now())) : 0;
+            $maxAllowedSeconds = $elapsedSinceStart + 15; // toleransi 15 detik untuk jitter jaringan
+            $reportedSeconds = min((int) $request->detik_ditonton, $maxAllowedSeconds);
+
+            if ($reportedSeconds > (int) $log->detik_ditonton) {
+                $log->detik_ditonton = $reportedSeconds;
             }
-            
-            // Once passed, it stays passed
-            if ($request->is_lulus_nonton) {
+
+            // Hanya izinkan lulus menonton bila klien melaporkan lulus DAN durasi tontonan terverifikasi server >= 30 detik
+            if ($request->boolean('is_lulus_nonton') && (int) $log->detik_ditonton >= 30) {
                 $log->is_lulus_nonton = true;
             }
-            
+
             $log->save();
         }
 

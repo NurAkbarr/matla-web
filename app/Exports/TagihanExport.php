@@ -30,12 +30,21 @@ class TagihanExport implements FromCollection, WithHeadings, WithMapping, Should
         ];
     }
 
+    private function neutralizeFormula($value): string
+    {
+        $str = (string) ($value ?? '');
+        if ($str !== '' && in_array($str[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'" . $str;
+        }
+        return $str;
+    }
+
     public function map($tagihan): array
     {
         return [
-            $tagihan->user->nim ?? '-',
-            $tagihan->user->name ?? 'Unknown',
-            $tagihan->nama_tagihan,
+            $this->neutralizeFormula($tagihan->user->nim ?? '-'),
+            $this->neutralizeFormula($tagihan->user->name ?? 'Unknown'),
+            $this->neutralizeFormula($tagihan->nama_tagihan),
             $tagihan->nominal_total,
             strtoupper($tagihan->status),
         ];

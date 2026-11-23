@@ -199,7 +199,7 @@
 
             <!-- Body Message -->
             <div class="body-content">
-                {!! nl2br($pengumuman->konten) !!}
+                {!! nl2br(e($pengumuman->konten)) !!}
             </div>
 
             <!-- Call to Action -->

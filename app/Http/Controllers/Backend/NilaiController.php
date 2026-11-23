@@ -77,13 +77,24 @@ class NilaiController extends Controller
             abort(403);
         }
 
+        $request->validate([
+            'scores' => ['required', 'array'],
+            'scores.*' => ['array'],
+            'scores.*.*' => ['nullable', 'numeric', 'min:0', 'max:100'],
+        ]);
+
         $scores = $request->input('scores', []);
-        
-        DB::transaction(function () use ($jadwal, $scores) {
+        $enrolledIds = $jadwal->participants()->pluck('users.id')->map(fn ($id) => (int) $id)->all();
+
+        DB::transaction(function () use ($jadwal, $scores, $enrolledIds) {
             foreach ($scores as $mhsId => $data) {
+                if (!in_array((int) $mhsId, $enrolledIds, true)) {
+                    continue;
+                }
+
                 $nilai = Nilai::firstOrNew([
                     'jadwal_id' => $jadwal->id,
-                    'mahasiswa_id' => $mhsId,
+                    'mahasiswa_id' => (int) $mhsId,
                 ]);
 
                 if ($nilai->is_locked) continue;
@@ -182,30 +193,42 @@ class NilaiController extends Controller
         $nilais = Nilai::where('jadwal_id', $jadwal->id)->with('mahasiswa')->get();
         $komponens = NilaiKomponen::where('jadwal_id', $jadwal->id)->get();
         
-        $filename = "Nilai_" . str_replace(' ', '_', $jadwal->mata_kuliah) . "_" . date('Y-m-d') . ".csv";
-        
+        $safeCourseSlug = preg_replace('/[^A-Za-z0-9_-]/', '_', $jadwal->mata_kuliah);
+        $filename = "Nilai_" . $safeCourseSlug . "_" . date('Y-m-d') . ".csv";
+
         $headers = [
             "Content-type"        => "text/csv",
-            "Content-Disposition" => "attachment; filename=$filename",
+            "Content-Disposition" => "attachment; filename=\"{$filename}\"",
             "Pragma"              => "no-cache",
             "Cache-Control"       => "must-revalidate, post-check=0, pre-check=0",
             "Expires"             => "0"
         ];
 
+        $neutralizeFormula = static function ($value) {
+            $str = (string) ($value ?? '');
+            if ($str !== '' && in_array($str[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+                return "'" . $str;
+            }
+            return $str;
+        };
+
         // Dynamic columns
         $columns = ['NIM', 'Nama Mahasiswa'];
         foreach ($komponens as $comp) {
-            $columns[] = $comp->nama_komponen . ' (' . $comp->bobot . '%)';
+            $columns[] = $neutralizeFormula($comp->nama_komponen . ' (' . $comp->bobot . '%)');
         }
         $columns[] = 'Total';
         $columns[] = 'Huruf';
 
-        $callback = function() use($nilais, $komponens, $columns) {
+        $callback = function() use($nilais, $komponens, $columns, $neutralizeFormula) {
             $file = fopen('php://output', 'w');
             fputcsv($file, $columns);
 
             foreach ($nilais as $n) {
-                $row = [$n->mahasiswa->email, $n->mahasiswa->name];
+                $row = [
+                    $neutralizeFormula($n->mahasiswa->email ?? ''),
+                    $neutralizeFormula($n->mahasiswa->name ?? ''),
+                ];
                 $dataSkor = $n->data_skor ?? [];
                 
                 foreach ($komponens as $comp) {
@@ -213,7 +236,7 @@ class NilaiController extends Controller
                 }
                 
                 $row[] = $n->total_angka;
-                $row[] = $n->nilai_huruf;
+                $row[] = $neutralizeFormula($n->nilai_huruf);
                 
                 fputcsv($file, $row);
             }

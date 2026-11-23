@@ -68,7 +68,13 @@ class UserController extends Controller
             abort(403, 'Hanya Super Admin yang dapat menetapkan role Super Admin.');
         }
 
-        $password = $request->filled('password') ? $request->password : 'password123';
+        $generatedPassword = null;
+        if ($request->filled('password')) {
+            $password = $request->password;
+        } else {
+            $password = \Illuminate\Support\Str::password(12, true, true, false, false);
+            $generatedPassword = $password;
+        }
 
         $user = User::create([
             'name' => $request->name,
@@ -106,16 +112,34 @@ class UserController extends Controller
             $redirectRoute = 'backend.admin.dosen';
         }
 
-        return redirect()->route($redirectRoute)->with('success', 'User berhasil ditambahkan.');
+        $successMsg = 'User berhasil ditambahkan.';
+        if ($generatedPassword !== null) {
+            $successMsg .= " Password acak awal: {$generatedPassword} (harap segera diganti oleh pengguna).";
+        }
+
+        return redirect()->route($redirectRoute)->with('success', $successMsg);
     }
 
     public function show(User $user)
     {
+        $currentUser = Auth::user();
+        if ($user->role === 'super_admin' && $currentUser->role !== 'super_admin') {
+            abort(403, 'Hanya Super Admin yang dapat melihat detail Super Admin.');
+        }
+
         return view('backend.admin.users.show', compact('user'));
     }
 
     public function edit(User $user)
     {
+        $currentUser = Auth::user();
+        if ($user->role === 'super_admin' && $currentUser->role !== 'super_admin') {
+            abort(403, 'Hanya Super Admin yang dapat mengubah profil Super Admin.');
+        }
+        if ($currentUser->role === 'admin' && $user->role === 'admin' && $currentUser->id !== $user->id) {
+            abort(403, 'Admin tidak dapat mengubah akun sesama Admin.');
+        }
+
         $prodis = \App\Models\ProgramStudi::active()->get();
         return view('backend.admin.users.edit', compact('user', 'prodis'));
     }
@@ -135,6 +159,7 @@ class UserController extends Controller
             'phone' => ['required', 'string', 'max:20', 'unique:users,phone,' . $user->id],
             'nidn' => ['nullable', 'string', 'max:50', 'unique:users,nidn,' . $user->id],
             'password' => ['nullable', 'string', 'min:8'],
+            'role' => ['nullable', 'in:admin,dosen,mahasiswa,super_admin,keuangan'],
             'nim' => ['required_if:role,mahasiswa', 'nullable', 'string', 'max:50', 'unique:users,nim,' . $user->id],
             'program_studi' => ['required_if:role,mahasiswa', 'nullable', 'string', 'max:100'],
             'angkatan' => ['required_if:role,mahasiswa', 'nullable', 'string'],
@@ -160,7 +185,12 @@ class UserController extends Controller
             abort(403, 'Hanya Super Admin yang dapat mengubah profil Super Admin.');
         }
 
-        // 2. Cegah non-super_admin menaikkan level ke super_admin
+        // 2. Cegah admin mengedit akun sesama admin
+        if ($currentUser->role === 'admin' && $user->role === 'admin' && $currentUser->id !== $user->id) {
+            abort(403, 'Admin tidak dapat mengubah akun sesama Admin.');
+        }
+
+        // 3. Cegah non-super_admin menaikkan level ke super_admin
         if ($request->filled('role')) {
             if ($request->role === 'super_admin' && $currentUser->role !== 'super_admin') {
                 abort(403, 'Hanya Super Admin yang dapat menetapkan role Super Admin.');
@@ -170,11 +200,26 @@ class UserController extends Controller
             }
         }
 
+        $oldRole = $user->role;
+        $oldStatus = $user->status;
+
         if ($request->filled('password')) {
             $data['password'] = Hash::make($request->password);
         }
 
         $user->update($data);
+
+        // Cabut sesi aktif & remember_token bila password, role, atau status akun berubah
+        if ($request->filled('password') || $oldRole !== $user->role || $oldStatus !== $user->status) {
+            $user->setRememberToken(\Illuminate\Support\Str::random(60));
+            $user->save();
+
+            if (config('session.driver') === 'database') {
+                \Illuminate\Support\Facades\DB::table(config('session.table', 'sessions'))
+                    ->where('user_id', $user->id)
+                    ->delete();
+            }
+        }
 
         $education = $user->education ?? [];
         $education['program_studi'] = $request->program_studi;

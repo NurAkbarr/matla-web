@@ -35,11 +35,18 @@ class CutiRequestController extends Controller
         ]);
 
         if ($request->status === 'approved') {
-            // Update user status
+            // Update user status & cabut sesi aktif mahasiswa cuti
             if ($cutiRequest->user) {
-                $cutiRequest->user->update([
-                    'status' => 'CUTI'
-                ]);
+                $targetUser = $cutiRequest->user;
+                $targetUser->status = 'CUTI';
+                $targetUser->setRememberToken(\Illuminate\Support\Str::random(60));
+                $targetUser->save();
+
+                if (config('session.driver') === 'database') {
+                    \Illuminate\Support\Facades\DB::table(config('session.table', 'sessions'))
+                        ->where('user_id', $targetUser->id)
+                        ->delete();
+                }
             }
         }
 

@@ -169,10 +169,13 @@ class PmbRegistrationController extends Controller
             $validated['payment_proof'] = $path;
         }
 
-        // Generate Registration Code (Safe from collisions even after deletions)
+        // Generate Registration Code (Safe from collisions & sequential enumeration)
         $year = date('Y');
         $count = \App\Models\PmbRegistration::withTrashed()->whereYear('created_at', $year)->count() + 1;
-        $validated['registration_code'] = 'PMB-' . $year . '-' . str_pad($count, 3, '0', STR_PAD_LEFT);
+        do {
+            $candidateCode = 'PMB-' . $year . '-' . str_pad($count, 3, '0', STR_PAD_LEFT) . '-' . strtoupper(\Illuminate\Support\Str::random(4));
+        } while (\App\Models\PmbRegistration::withTrashed()->where('registration_code', $candidateCode)->exists());
+        $validated['registration_code'] = $candidateCode;
         
         // Add IP Address for security audit
         $validated['ip_address'] = $request->ip();

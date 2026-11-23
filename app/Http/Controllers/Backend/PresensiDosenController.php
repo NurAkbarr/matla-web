@@ -88,19 +88,31 @@ class PresensiDosenController extends Controller
         $userId = Auth::id();
         $bulan = $request->bulan;
 
+        // Ambil daftar jadwal mengajar sah milik dosen ini untuk validasi kepemilikan baris
+        $allowedJadwals = Jadwal::where('dosen_id', $userId)->get();
+
         // Ambil ID yang dikirim untuk hapus yang tidak ada (jika user menghapus baris)
         $submittedIds = [];
 
         if ($request->has('rows')) {
             foreach ($request->rows as $row) {
-                // Cari apakah baris ini sudah ada, atau buat baru
+                $matchedJadwal = $allowedJadwals->first(function ($jadwal) use ($row) {
+                    return trim((string) $jadwal->mata_kuliah) === trim((string) $row['mata_kuliah'])
+                        && (string) $jadwal->semester === (string) $row['semester'];
+                });
+
+                if (!$matchedJadwal) {
+                    abort(403, 'Mata kuliah tidak terdaftar pada jadwal mengajar Anda.');
+                }
+
+                // Cari apakah baris ini sudah ada, atau buat baru menggunakan data jadwal yang sah
                 $presensi = PresensiDosen::updateOrCreate(
                     [
                         'user_id' => $userId,
                         'bulan' => $bulan,
-                        'semester' => $row['semester'],
-                        'angkatan' => $row['angkatan'],
-                        'mata_kuliah' => $row['mata_kuliah'],
+                        'semester' => $matchedJadwal->semester,
+                        'angkatan' => $matchedJadwal->angkatan ?? '-',
+                        'mata_kuliah' => $matchedJadwal->mata_kuliah,
                     ],
                     [
                         'pekan_1' => $row['pekan_1'] ?? null,

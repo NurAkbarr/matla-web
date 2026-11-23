@@ -63,7 +63,7 @@ class TagihanController extends Controller
                 'values' => $values
             ]);
             $params = [
-                'valueInputOption' => 'USER_ENTERED'
+                'valueInputOption' => 'RAW'
             ];
 
             // 1. Clear existing data

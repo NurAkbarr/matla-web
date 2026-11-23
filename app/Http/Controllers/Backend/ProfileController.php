@@ -27,6 +27,7 @@ class ProfileController extends Controller
             'phone' => ['nullable', 'string', 'max:20'],
             'address' => ['nullable', 'string'],
             'bio' => ['nullable', 'string'],
+            'current_password' => ['required_with:password', 'nullable', 'current_password'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ]);
 
@@ -74,6 +75,10 @@ class ProfileController extends Controller
         ];
 
         $user->update($data);
+
+        if ($request->filled('password')) {
+            $request->session()->regenerate();
+        }
 
         return redirect()->back()->with('success', 'Profil Anda berhasil diperbarui.');
     }
