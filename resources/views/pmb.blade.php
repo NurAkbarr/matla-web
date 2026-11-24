@@ -527,9 +527,9 @@
 
     $infoCategories = $informasiPmbs->pluck('category')->filter()->unique()->values();
     $infoCount = $infoItems->count();
-    $gridLayoutClass = $infoCount === 1
-        ? 'max-w-md mx-auto grid-cols-1'
-        : ($infoCount === 2 ? 'max-w-4xl mx-auto grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3');
+    $desktopGridClass = $infoCount === 1
+        ? 'sm:max-w-md sm:mx-auto sm:grid sm:grid-cols-1'
+        : ($infoCount === 2 ? 'sm:max-w-4xl sm:mx-auto sm:grid sm:grid-cols-2' : 'sm:grid sm:grid-cols-2 lg:grid-cols-3');
 @endphp
 
 <!-- Informasi PMB Editorial Gallery Section -->
@@ -539,12 +539,42 @@
              activeCategory: 'Semua',
              modalOpen: false,
              activeIndex: 0,
+             mobileSlideIndex: 0,
              get filteredItems() {
                  if (this.activeCategory === 'Semua') return this.items;
                  return this.items.filter(item => item.category === this.activeCategory);
              },
              get currentItem() {
                  return this.filteredItems[this.activeIndex] || null;
+             },
+             setCategory(cat) {
+                 this.activeCategory = cat;
+                 this.activeIndex = 0;
+                 this.mobileSlideIndex = 0;
+                 this.$nextTick(() => {
+                     if (this.$refs.carouselTrack) {
+                         this.$refs.carouselTrack.scrollTo({ left: 0, behavior: 'smooth' });
+                     }
+                 });
+             },
+             onTrackScroll() {
+                 const track = this.$refs.carouselTrack;
+                 if (!track || this.filteredItems.length <= 1) return;
+                 const firstCard = track.querySelector('[data-info-card]');
+                 if (!firstCard) return;
+                 const step = firstCard.offsetWidth + 16;
+                 const idx = Math.round(track.scrollLeft / step);
+                 this.mobileSlideIndex = Math.max(0, Math.min(idx, this.filteredItems.length - 1));
+             },
+             scrollToSlide(index) {
+                 const track = this.$refs.carouselTrack;
+                 if (!track) return;
+                 const firstCard = track.querySelector('[data-info-card]');
+                 if (!firstCard) return;
+                 const clamped = Math.max(0, Math.min(index, this.filteredItems.length - 1));
+                 const step = firstCard.offsetWidth + 16;
+                 track.scrollTo({ left: clamped * step, behavior: 'smooth' });
+                 this.mobileSlideIndex = clamped;
              },
              openDetail(itemId) {
                  const idx = this.filteredItems.findIndex(i => i.id === itemId);
@@ -571,7 +601,7 @@
 
     <div class="container mx-auto px-4 sm:px-6 lg:px-12">
         <!-- Section Header -->
-        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-10 md:mb-12" data-aos="fade-up">
+        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-8 md:mb-12" data-aos="fade-up">
             <div class="max-w-2xl">
                 <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Informasi PMB</h2>
                 <p class="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
@@ -580,16 +610,16 @@
             </div>
 
             @if($infoCategories->count() > 1)
-            <div class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 -mx-1 px-1">
+            <div class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 -mx-1 px-1 no-scrollbar">
                 <button type="button"
-                        @click="activeCategory = 'Semua'; activeIndex = 0"
+                        @click="setCategory('Semua')"
                         :class="activeCategory === 'Semua' ? 'bg-[#006837] text-white border-[#006837]' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900'"
                         class="px-4 py-2 rounded-full border text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer">
                     Semua
                 </button>
                 @foreach($infoCategories as $cat)
                 <button type="button"
-                        @click="activeCategory = @js($cat); activeIndex = 0"
+                        @click="setCategory(@js($cat))"
                         :class="activeCategory === @js($cat) ? 'bg-[#006837] text-white border-[#006837]' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900'"
                         class="px-4 py-2 rounded-full border text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer">
                     {{ $cat }}
@@ -599,12 +629,16 @@
             @endif
         </div>
 
-        <!-- Editorial Gallery Grid -->
-        <div class="grid {{ $gridLayoutClass }} gap-6 lg:gap-7">
+        <!-- Mobile Swipe Carousel (<640px) & Responsive Editorial Grid (Tablet/Desktop) -->
+        <div x-ref="carouselTrack"
+             @scroll.passive="onTrackScroll()"
+             class="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth -mx-4 px-4 pb-2 no-scrollbar sm:mx-0 sm:px-0 sm:pb-0 sm:overflow-visible sm:gap-6 lg:gap-7 {{ $desktopGridClass }}">
             <template x-for="item in filteredItems" :key="item.id">
                 <button type="button"
+                        data-info-card
                         @click="openDetail(item.id)"
-                        class="group text-left bg-white rounded-2xl border border-slate-200/90 overflow-hidden flex flex-col transition-all duration-300 hover:border-[#006837]/40 hover:shadow-[0_14px_34px_-14px_rgba(0,104,55,0.18)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#006837] cursor-pointer">
+                        :class="filteredItems.length > 1 ? 'w-[82vw] max-w-[320px] shrink-0 snap-start' : 'w-full'"
+                        class="sm:w-auto sm:max-w-none sm:shrink group text-left bg-white rounded-2xl border border-slate-200/90 overflow-hidden flex flex-col transition-all duration-300 hover:border-[#006837]/40 hover:shadow-[0_14px_34px_-14px_rgba(0,104,55,0.18)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#006837] cursor-pointer">
                     <!-- Media Frame -->
                     <div class="relative aspect-[4/3] w-full bg-slate-100 overflow-hidden">
                         <img :src="item.image_url"
@@ -646,6 +680,40 @@
                     </div>
                 </button>
             </template>
+        </div>
+
+        <!-- Mobile Swipe Controls & Indicators (<640px) -->
+        <div x-show="filteredItems.length > 1" class="mt-4 flex items-center justify-between sm:hidden">
+            <div class="flex items-center gap-1.5" role="tablist" aria-label="Navigasi galeri informasi PMB">
+                <template x-for="(item, idx) in filteredItems" :key="'dot-' + item.id">
+                    <button type="button"
+                            @click="scrollToSlide(idx)"
+                            :aria-label="'Slide ' + (idx + 1)"
+                            :class="mobileSlideIndex === idx ? 'w-6 bg-[#006837]' : 'w-2 bg-slate-300'"
+                            class="h-2 rounded-full transition-all duration-200 cursor-pointer"></button>
+                </template>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button type="button"
+                        @click="scrollToSlide(mobileSlideIndex - 1)"
+                        :disabled="mobileSlideIndex === 0"
+                        aria-label="Geser ke kiri"
+                        class="w-8 h-8 rounded-full border border-slate-200 bg-white text-slate-700 flex items-center justify-center disabled:opacity-40 transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                </button>
+                <button type="button"
+                        @click="scrollToSlide(mobileSlideIndex + 1)"
+                        :disabled="mobileSlideIndex >= filteredItems.length - 1"
+                        aria-label="Geser ke kanan"
+                        class="w-8 h-8 rounded-full border border-slate-200 bg-white text-slate-700 flex items-center justify-center disabled:opacity-40 transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                    </svg>
+                </button>
+            </div>
         </div>
     </div>
 
@@ -759,6 +827,14 @@
 @endif
 
 <style>
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
     [data-aos] {
         opacity: 0;
         transition-property: transform, opacity;
