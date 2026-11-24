@@ -407,6 +407,12 @@ Route::prefix('backend')->name('backend.')->middleware('auth')->group(function (
             'names' => 'admin.pmb.brosur',
         ]);
 
+        // PMB Informasi Management
+        Route::post('/admin/pmb/informasi/{informasi}/toggle-status', [\App\Http\Controllers\Backend\InformasiPmbController::class, 'toggleStatus'])->name('admin.pmb.informasi.toggle-status');
+        Route::resource('/admin/pmb/informasi', \App\Http\Controllers\Backend\InformasiPmbController::class, [
+            'names' => 'admin.pmb.informasi',
+        ])->except(['show']);
+
         // Quick Information Management
         Route::resource('/admin/quick-infos', \App\Http\Controllers\Backend\QuickInfoController::class, [
             'names' => 'admin.quick-infos',

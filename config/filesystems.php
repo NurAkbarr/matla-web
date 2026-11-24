@@ -37,6 +37,13 @@ return [
             'visibility' => 'public',
         ],
 
+        'direct_informasi_pmb' => [
+            'driver' => 'local',
+            'root' => (file_exists('/home/cnnelcmz/public_html') ? '/home/cnnelcmz/public_html' : public_path()) . '/informasi-pmb',
+            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/informasi-pmb',
+            'visibility' => 'public',
+        ],
+
         'direct_instagram' => [
             'driver' => 'local',
             'root' => (file_exists('/home/cnnelcmz/public_html') ? '/home/cnnelcmz/public_html' : public_path()) . '/instagram-posts',

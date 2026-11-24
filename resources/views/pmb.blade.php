@@ -511,149 +511,254 @@
     </div>
 </section>
 
-@if($settings['pmb_is_open'] == '1')
-<!-- Brosur Section -->
-<section class="py-20 bg-white overflow-hidden" id="brosur-pmb">
-    <div class="container mx-auto px-4 lg:px-12">
-        <div class="text-center max-w-2xl mx-auto mb-12" data-aos="fade-up">
-            <h2 class="text-3xl md:text-5xl font-extrabold text-gray-900 mb-4">Brosur PMB 2026/2027</h2>
-            <p class="text-base text-gray-500 max-w-xl mx-auto italic">Klik pada brosur untuk mengunduhnya.</p>
-        </div>
+@if($settings['pmb_is_open'] == '1' && $informasiPmbs->isNotEmpty())
+@php
+    $infoItems = $informasiPmbs->map(function ($item) {
+        return [
+            'id' => $item->id,
+            'title' => $item->title,
+            'category' => $item->category ?: 'Umum',
+            'tahun_akademik' => $item->tahun_akademik,
+            'description' => $item->description ?? '',
+            'image_url' => $item->image_url,
+            'download_name' => \Illuminate\Support\Str::slug($item->title) . '.' . pathinfo($item->image, PATHINFO_EXTENSION),
+        ];
+    })->values();
 
-        @php $brosurCount = count($brosurs); @endphp
+    $infoCategories = $informasiPmbs->pluck('category')->filter()->unique()->values();
+    $infoCount = $infoItems->count();
+    $gridLayoutClass = $infoCount === 1
+        ? 'max-w-md mx-auto grid-cols-1'
+        : ($infoCount === 2 ? 'max-w-4xl mx-auto grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3');
+@endphp
 
-        @if($brosurCount > 0)
-        <!-- Carousel Wrapper -->
-        <div class="relative max-w-sm mx-auto" id="brosur-carousel">
-            <!-- Slides Container -->
-            <div class="overflow-hidden rounded-3xl">
-                <div class="flex transition-transform duration-500 ease-in-out" id="brosur-track">
-                    @foreach($brosurs as $brosur)
-                    <div class="w-full flex-shrink-0">
-                        <!-- Card -->
-                        <div class="relative group cursor-pointer select-none" onclick="downloadBrosur(this)" 
-                             data-file="{{ asset('pmb-brosur/' . $brosur->image) }}"
-                             data-title="{{ $brosur->title }}">
+<!-- Informasi PMB Editorial Gallery Section -->
+<section class="py-16 md:py-24 bg-white border-t border-slate-100" id="informasi-pmb"
+         x-data="{
+             items: @js($infoItems),
+             activeCategory: 'Semua',
+             modalOpen: false,
+             activeIndex: 0,
+             get filteredItems() {
+                 if (this.activeCategory === 'Semua') return this.items;
+                 return this.items.filter(item => item.category === this.activeCategory);
+             },
+             get currentItem() {
+                 return this.filteredItems[this.activeIndex] || null;
+             },
+             openDetail(itemId) {
+                 const idx = this.filteredItems.findIndex(i => i.id === itemId);
+                 this.activeIndex = idx >= 0 ? idx : 0;
+                 this.modalOpen = true;
+                 document.body.classList.add('overflow-hidden');
+             },
+             closeDetail() {
+                 this.modalOpen = false;
+                 document.body.classList.remove('overflow-hidden');
+             },
+             prevItem() {
+                 if (this.filteredItems.length <= 1) return;
+                 this.activeIndex = (this.activeIndex - 1 + this.filteredItems.length) % this.filteredItems.length;
+             },
+             nextItem() {
+                 if (this.filteredItems.length <= 1) return;
+                 this.activeIndex = (this.activeIndex + 1) % this.filteredItems.length;
+             }
+         }"
+         @keydown.escape.window="if (modalOpen) closeDetail()"
+         @keydown.arrow-left.window="if (modalOpen) prevItem()"
+         @keydown.arrow-right.window="if (modalOpen) nextItem()">
 
-                            <!-- Image -->
-                            <img src="{{ asset('pmb-brosur/' . $brosur->image) }}" 
-                                 alt="{{ $brosur->title }}"
-                                 class="w-full h-auto block rounded-3xl shadow-xl border border-gray-100">
-
-                            <!-- Download Overlay (muncul saat hover/click) -->
-                            <div class="brosur-overlay absolute inset-0 bg-black/50 rounded-3xl flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300">
-                                <div class="bg-white rounded-full p-5 shadow-2xl mb-3 transform scale-75 group-hover:scale-100 transition-transform duration-300">
-                                    <svg class="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-                                    </svg>
-                                </div>
-                                <p class="text-white font-bold text-sm tracking-wide">Ketuk untuk Download</p>
-                            </div>
-
-                            <!-- Title Badge -->
-                            <div class="absolute bottom-3 left-3 right-3">
-                                <div class="bg-white/90 backdrop-blur-sm rounded-2xl px-4 py-2 text-center shadow">
-                                    <p class="text-gray-900 font-bold text-sm truncate">{{ $brosur->title }}</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    @endforeach
-                </div>
+    <div class="container mx-auto px-4 sm:px-6 lg:px-12">
+        <!-- Section Header -->
+        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-10 md:mb-12" data-aos="fade-up">
+            <div class="max-w-2xl">
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Informasi PMB</h2>
+                <p class="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
+                    Rincian biaya kuliah, persyaratan, jadwal, dan panduan resmi pendaftaran. Klik kartu untuk melihat gambar penuh dan keterangan lengkap.
+                </p>
             </div>
 
-            @if($brosurCount > 1)
-            <!-- Prev/Next Buttons -->
-            <button onclick="prevSlide()" class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 bg-white shadow-lg rounded-full w-10 h-10 flex items-center justify-center text-gray-700 hover:text-primary transition-colors z-10">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
-            </button>
-            <button onclick="nextSlide()" class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 bg-white shadow-lg rounded-full w-10 h-10 flex items-center justify-center text-gray-700 hover:text-primary transition-colors z-10">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-            </button>
-
-            <!-- Dots -->
-            <div class="flex justify-center gap-2 mt-5" id="brosur-dots">
-                @foreach($brosurs as $i => $b)
-                <button onclick="goToSlide({{ $i }})" class="brosur-dot w-2.5 h-2.5 rounded-full transition-all duration-300 {{ $i === 0 ? 'bg-primary w-6' : 'bg-gray-300' }}"></button>
+            @if($infoCategories->count() > 1)
+            <div class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 -mx-1 px-1">
+                <button type="button"
+                        @click="activeCategory = 'Semua'; activeIndex = 0"
+                        :class="activeCategory === 'Semua' ? 'bg-[#006837] text-white border-[#006837]' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900'"
+                        class="px-4 py-2 rounded-full border text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer">
+                    Semua
+                </button>
+                @foreach($infoCategories as $cat)
+                <button type="button"
+                        @click="activeCategory = @js($cat); activeIndex = 0"
+                        :class="activeCategory === @js($cat) ? 'bg-[#006837] text-white border-[#006837]' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900'"
+                        class="px-4 py-2 rounded-full border text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer">
+                    {{ $cat }}
+                </button>
                 @endforeach
             </div>
             @endif
         </div>
 
-        @else
-        <div class="w-full max-w-sm mx-auto bg-gray-50 border-2 border-dashed border-gray-200 rounded-3xl flex flex-col items-center justify-center text-gray-400 p-12 space-y-4">
-            <svg class="w-12 h-12 text-gray-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-            </svg>
-            <p class="italic font-medium text-center">Brosur pendaftaran belum tersedia saat ini.</p>
+        <!-- Editorial Gallery Grid -->
+        <div class="grid {{ $gridLayoutClass }} gap-6 lg:gap-7">
+            <template x-for="item in filteredItems" :key="item.id">
+                <button type="button"
+                        @click="openDetail(item.id)"
+                        class="group text-left bg-white rounded-2xl border border-slate-200/90 overflow-hidden flex flex-col transition-all duration-300 hover:border-[#006837]/40 hover:shadow-[0_14px_34px_-14px_rgba(0,104,55,0.18)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#006837] cursor-pointer">
+                    <!-- Media Frame -->
+                    <div class="relative aspect-[4/3] w-full bg-slate-100 overflow-hidden">
+                        <img :src="item.image_url"
+                             :alt="item.title"
+                             loading="lazy"
+                             class="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]">
+
+                        <div class="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-900/65 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200" aria-hidden="true">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607zM10.5 7.5v6m3-3h-6"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Editorial Copy -->
+                    <div class="p-5 sm:p-6 flex-1 flex flex-col w-full">
+                        <div class="flex items-center gap-2 text-xs font-semibold">
+                            <span class="text-[#006837]" x-text="item.category"></span>
+                            <template x-if="item.tahun_akademik">
+                                <span class="text-slate-300" aria-hidden="true">&middot;</span>
+                            </template>
+                            <template x-if="item.tahun_akademik">
+                                <span class="text-slate-500" x-text="'TA ' + item.tahun_akademik"></span>
+                            </template>
+                        </div>
+
+                        <h3 class="mt-2 text-base sm:text-lg font-bold text-slate-900 leading-snug group-hover:text-[#006837] transition-colors line-clamp-2"
+                            x-text="item.title"></h3>
+
+                        <p class="mt-2 text-sm text-slate-600 leading-relaxed line-clamp-3 flex-1"
+                           x-text="item.description || 'Klik kartu untuk melihat tampilan penuh dan mengunduh informasi ini.'"></p>
+
+                        <div class="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-[#006837]">
+                            <span>Lihat detail &amp; gambar penuh</span>
+                            <svg class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
+                            </svg>
+                        </div>
+                    </div>
+                </button>
+            </template>
         </div>
-        @endif
+    </div>
+
+    <!-- Detail Lightbox Modal -->
+    <div x-show="modalOpen"
+         x-cloak
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-150"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 lg:p-8 bg-slate-950/80 backdrop-blur-xs"
+         role="dialog"
+         aria-modal="true"
+         aria-label="Detail Informasi PMB"
+         @click.self="closeDetail()">
+
+        <div x-show="modalOpen && currentItem"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 scale-95"
+             x-transition:enter-end="opacity-100 scale-100"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100 scale-100"
+             x-transition:leave-end="opacity-0 scale-95"
+             class="relative w-full max-w-5xl max-h-[92vh] bg-white rounded-2xl overflow-hidden shadow-2xl grid grid-cols-1 lg:grid-cols-12">
+
+            <!-- Close Button -->
+            <button type="button"
+                    @click="closeDetail()"
+                    aria-label="Tutup detail"
+                    class="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-slate-900/75 hover:bg-slate-900 text-white flex items-center justify-center transition-colors cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+
+            <!-- Image Stage -->
+            <div class="lg:col-span-7 bg-slate-950 relative flex items-center justify-center min-h-[260px] max-h-[48vh] lg:max-h-[88vh] p-3 sm:p-5">
+                <img :src="currentItem?.image_url"
+                     :alt="currentItem?.title"
+                     class="max-w-full max-h-[44vh] lg:max-h-[82vh] w-auto h-auto object-contain rounded-lg">
+
+                <!-- Prev / Next Overlay Controls -->
+                <template x-if="filteredItems.length > 1">
+                    <div>
+                        <button type="button"
+                                @click="prevItem()"
+                                aria-label="Informasi sebelumnya"
+                                class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-slate-900 shadow-md flex items-center justify-center transition-colors cursor-pointer">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                            </svg>
+                        </button>
+                        <button type="button"
+                                @click="nextItem()"
+                                aria-label="Informasi berikutnya"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-slate-900 shadow-md flex items-center justify-center transition-colors cursor-pointer">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </button>
+                    </div>
+                </template>
+            </div>
+
+            <!-- Reading Panel -->
+            <div class="lg:col-span-5 flex flex-col max-h-[44vh] lg:max-h-[88vh] bg-white">
+                <div class="p-5 sm:p-6 lg:p-7 overflow-y-auto flex-1">
+                    <div class="flex items-center gap-2 text-xs font-semibold pr-8">
+                        <span class="px-2.5 py-1 rounded-md bg-emerald-50 text-[#006837]" x-text="currentItem?.category"></span>
+                        <template x-if="currentItem?.tahun_akademik">
+                            <span class="text-slate-500" x-text="'TA ' + currentItem?.tahun_akademik"></span>
+                        </template>
+                    </div>
+
+                    <h3 class="mt-3 text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug"
+                        x-text="currentItem?.title"></h3>
+
+                    <div class="mt-4 text-sm sm:text-[15px] text-slate-600 leading-relaxed whitespace-pre-line"
+                         x-text="currentItem?.description || 'Silakan unduh gambar untuk melihat detail informasi secara lengkap.'"></div>
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="p-4 sm:p-5 lg:px-7 border-t border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
+                    <span class="text-xs font-semibold text-slate-500"
+                          x-show="filteredItems.length > 1"
+                          x-text="(activeIndex + 1) + ' / ' + filteredItems.length"></span>
+
+                    <div class="flex items-center gap-2.5 ml-auto w-full sm:w-auto">
+                        <a :href="currentItem?.image_url"
+                           :download="currentItem?.download_name"
+                           class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#006837] hover:bg-[#00502a] text-white text-xs sm:text-sm font-bold transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                            </svg>
+                            <span>Unduh Gambar</span>
+                        </a>
+                        <a :href="currentItem?.image_url"
+                           target="_blank"
+                           rel="noopener"
+                           class="inline-flex items-center justify-center px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition-colors">
+                            Buka Penuh
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </section>
-
-<script>
-    // ---- Brosur Carousel ----
-    let currentSlide = 0;
-    const totalSlides = {{ $brosurCount }};
-    const track = document.getElementById('brosur-track');
-    const dots = document.querySelectorAll('.brosur-dot');
-    let autoSlideInterval;
-
-    function goToSlide(index) {
-        currentSlide = (index + totalSlides) % totalSlides;
-        if (track) track.style.transform = `translateX(-${currentSlide * 100}%)`;
-        dots.forEach((d, i) => {
-            d.classList.toggle('bg-primary', i === currentSlide);
-            d.classList.toggle('w-6', i === currentSlide);
-            d.classList.toggle('bg-gray-300', i !== currentSlide);
-            d.classList.toggle('w-2.5', i !== currentSlide);
-        });
-    }
-
-    function nextSlide() { goToSlide(currentSlide + 1); resetAutoSlide(); }
-    function prevSlide() { goToSlide(currentSlide - 1); resetAutoSlide(); }
-
-    function resetAutoSlide() {
-        clearInterval(autoSlideInterval);
-        if (totalSlides > 1) {
-            autoSlideInterval = setInterval(() => goToSlide(currentSlide + 1), 4000);
-        }
-    }
-
-    function downloadBrosur(el) {
-        const file = el.dataset.file;
-        const a = document.createElement('a');
-        a.href = file;
-        a.download = el.dataset.title || 'brosur';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-    }
-
-    // Start auto-slide
-    if (totalSlides > 1) {
-        autoSlideInterval = setInterval(() => goToSlide(currentSlide + 1), 4000);
-    }
-</script>
 @endif
 
 <style>
-    .brosur-overlay {
-        -webkit-tap-highlight-color: transparent;
-    }
-    /* On touch devices, show overlay on tap */
-    @media (hover: none) {
-        .brosur-overlay {
-            opacity: 0;
-        }
-        .group:active .brosur-overlay {
-            opacity: 1;
-        }
-    }
-            transform: translateY(-10px) rotateX(4deg) rotateY(4deg);
-        }
-    }
-
     [data-aos] {
         opacity: 0;
         transition-property: transform, opacity;

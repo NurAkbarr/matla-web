@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\BrosurPmb;
+use App\Models\InformasiPmb;
 use Illuminate\Http\Request;
 
 class PmbController extends Controller
@@ -31,7 +32,8 @@ class PmbController extends Controller
         ];
 
         $brosurs = BrosurPmb::where('is_active', true)->orderBy('order')->get();
+        $informasiPmbs = InformasiPmb::active()->ordered()->get();
 
-        return view('pmb', compact('settings', 'brosurs'));
+        return view('pmb', compact('settings', 'brosurs', 'informasiPmbs'));
     }
 }
