@@ -28,6 +28,7 @@ google-credentials.json
 
 # AI Agent Skills & Security Audit Outputs (DO NOT COMMIT)
 .agents/skills/
+.agents/rules/
 security-audit-output/
 REPORT.md
 FINDINGS-DETAIL.md

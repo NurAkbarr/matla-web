@@ -362,6 +362,10 @@ class DashboardController extends Controller
                 ->get();
         }
 
+        $pembayaranPendingCount = Pembayaran::where('status', 'pending')
+            ->where('is_historical', false)
+            ->count();
+
         return view('backend.keuangan.dashboard', compact(
             'saldoAkun',
             'totalTagihan',
@@ -371,6 +375,7 @@ class DashboardController extends Controller
             'totalTagihanNonSpp',
             'jumlahTagihanNonSpp',
             'totalTransaksi',
+            'pembayaranPendingCount',
             'daftarBulan',
             'selectedPeriode',
             'selectedLabel',

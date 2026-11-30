@@ -15,10 +15,31 @@ class DashboardController extends Controller
         $totalDosen     = User::where('role', 'dosen')->count();
         $totalAdmin     = User::whereIn('role', ['admin', 'super_admin'])->count();
         $pendaftarBaru  = \App\Models\PmbRegistration::where('status', 'pending')->count();
-        
-        $recentActivities = \App\Models\PmbRegistration::latest()->take(5)->get();
+        $totalPendaftar = \App\Models\PmbRegistration::count();
+        $cutiPending    = \App\Models\CutiRequest::where('status', 'pending')->count();
+        $pesanBelumDibaca = \App\Models\ContactMessage::where('is_read', false)->count();
 
-        return view('backend.admin.dashboard', compact('totalMahasiswa', 'totalDosen', 'totalAdmin', 'pendaftarBaru', 'recentActivities'));
+        $pmbIsOpen = \App\Models\Setting::get_value('pmb_is_open', '1') === '1';
+        $pmbEndDate = \App\Models\Setting::get_value('pmb_end_date');
+        if ($pmbIsOpen && $pmbEndDate && strtotime($pmbEndDate) < time()) {
+            $pmbIsOpen = false;
+        }
+        $pmbGelombang = \App\Models\Setting::get_value('pmb_gelombang', 'PMB Aktif');
+
+        $recentActivities = \App\Models\PmbRegistration::latest()->take(6)->get();
+
+        return view('backend.admin.dashboard', compact(
+            'totalMahasiswa',
+            'totalDosen',
+            'totalAdmin',
+            'pendaftarBaru',
+            'totalPendaftar',
+            'cutiPending',
+            'pesanBelumDibaca',
+            'pmbIsOpen',
+            'pmbGelombang',
+            'recentActivities'
+        ));
     }
 
     public function dosen()
