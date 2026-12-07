@@ -27,7 +27,7 @@
 
             <h1 class="text-2xl sm:text-3xl font-extrabold text-[#14231B] mb-3 tracking-tight">Pendaftaran Berhasil!</h1>
             <p class="text-sm sm:text-base text-[#3C4A43] mb-6 leading-relaxed">
-                Alhamdulillah, berkas pendaftaran <strong class="text-[#14231B]">{{ $registration->study_program }}</strong> Anda telah kami terima. Tim kami akan memverifikasi data dan mutasi pembayaran Anda dalam waktu 2x24 jam kerja.
+                Alhamdulillah, berkas pendaftaran <strong class="text-[#14231B]">{{ $registration->study_program }}</strong> Anda telah kami terima. Tim kami akan memeriksa dan memverifikasi data serta mutasi pembayaran Anda.
             </p>
 
             <!-- Nomor Registrasi -->
