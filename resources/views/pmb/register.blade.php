@@ -293,7 +293,7 @@
                 <!-- SUBMIT ACTION -->
                 <div class="mt-12 pt-10 border-t border-gray-100 flex flex-col items-center">
                     <button type="button" @click="submitNow()" 
-                        class="w-full md:w-auto px-16 py-6 bg-primary hover:bg-primary-dark text-white rounded-[2rem] font-black tracking-widest text-lg shadow-2xl shadow-primary/30 transition-all active:scale-95 disabled:opacity-50">
+                        class="w-full md:w-auto px-16 py-6 bg-primary hover:bg-primary-dark text-white rounded-[2rem] font-black tracking-widest text-lg shadow-2xl shadow-primary/30 transition-all active:scale-95 disabled:opacity-50 cursor-pointer">
                         <span x-show="!isSubmitting">Daftar Sekarang</span>
                         <span x-show="isSubmitting" class="flex items-center justify-center">
                             <svg class="animate-spin -ml-1 mr-3 h-6 w-6 text-white" fill="none" viewBox="0 0 24 24">
@@ -303,6 +303,9 @@
                             Memproses...
                         </span>
                     </button>
+                    <p class="mt-4 text-xs sm:text-sm text-gray-500 font-medium text-center max-w-md">
+                        Setelah klik Daftar Sekarang, Anda akan diarahkan otomatis ke grup WhatsApp calon mahasiswa baru sesuai program studi yang dipilih.
+                    </p>
                 </div>
             </div>
         </form>

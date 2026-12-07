@@ -248,21 +248,21 @@
             ],
             [
                 'number' => 3,
-                'title' => 'Upload Bukti Pembayaran',
-                'desc' => 'Unggah foto atau tangkapan layar bukti transfer pembayaran pendaftaran Anda ke dalam sistem PMB.',
+                'title' => 'Upload Bukti Pembayaran & Kirim',
+                'desc' => 'Unggah foto atau tangkapan layar bukti transfer pembayaran pendaftaran Anda ke dalam formulir PMB, lalu klik tombol Daftar Sekarang.',
                 'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>'
             ],
             [
                 'number' => 4,
-                'title' => 'Verifikasi Pembayaran',
-                'desc' => 'Tim Keuangan MATLA akan melakukan pengecekan dan memverifikasi bukti pembayaran yang telah Anda kirimkan.',
-                'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>'
+                'title' => 'Gabung Grup WhatsApp Camaba',
+                'desc' => 'Setelah mengirim formulir pendaftaran, Anda akan otomatis diarahkan untuk bergabung ke grup WhatsApp khusus calon mahasiswa baru sesuai program studi yang dipilih.',
+                'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>'
             ],
             [
                 'number' => 5,
-                'title' => 'Bergabung Grup Kelas 🎉',
-                'desc' => 'Setelah pembayaran terverifikasi, Anda resmi terdaftar! Silakan bergabung ke grup komunikasi kelas sesuai program studi yang dipilih.',
-                'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>'
+                'title' => 'Verifikasi Pembayaran & Masuk Kelas',
+                'desc' => 'Tim Keuangan MATLA akan memverifikasi data dan bukti pembayaran Anda dalam 2x24 jam kerja. Setelah terverifikasi, Anda resmi terdaftar dan informasi kelas akan dibagikan melalui grup WhatsApp.',
+                'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>'
             ],
         ];
         @endphp

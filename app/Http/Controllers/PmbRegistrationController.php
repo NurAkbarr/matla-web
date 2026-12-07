@@ -231,6 +231,9 @@ class PmbRegistrationController extends Controller
         return redirect()->route('pmb.success', $registration->registration_code);
     }
 
+    public const DEFAULT_WA_GROUP_PAI = 'https://chat.whatsapp.com/Ilq8HDxy6sM8yQFBvuxk0Q?s=cl&p=a&iam=2';
+    public const DEFAULT_WA_GROUP_IDAD = 'https://chat.whatsapp.com/G0j3H3iRWs3IagpKtPPsTT?s=cl&p=a&iam=2';
+
     public function success($registration_code)
     {
         // Enforce session check to prevent enumeration
@@ -239,6 +242,18 @@ class PmbRegistrationController extends Controller
         }
 
         $registration = PmbRegistration::where('registration_code', $registration_code)->firstOrFail();
-        return view('pmb.success', compact('registration'));
+
+        $cleanProgram = str_replace("'", '', strtolower($registration->study_program ?? ''));
+        $isIdad = ($registration->registration_type === 'idad') || str_contains($cleanProgram, 'idad');
+
+        $waGroupUrl = $isIdad
+            ? (\App\Models\Setting::get_value('pmb_wa_group_idad', self::DEFAULT_WA_GROUP_IDAD) ?: self::DEFAULT_WA_GROUP_IDAD)
+            : (\App\Models\Setting::get_value('pmb_wa_group_pai', self::DEFAULT_WA_GROUP_PAI) ?: self::DEFAULT_WA_GROUP_PAI);
+
+        $waGroupLabel = $isIdad
+            ? "Grup WhatsApp Camaba I'dad Lughowi"
+            : 'Grup WhatsApp Camaba S1 PAI';
+
+        return view('pmb.success', compact('registration', 'waGroupUrl', 'waGroupLabel'));
     }
 }

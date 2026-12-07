@@ -35,3 +35,8 @@ FINDINGS-DETAIL.md
 NEEDS-VALIDATION.md
 findings.json
 coverage-ledger.json
+
+# Tutorial Video Project & Rendered Outputs (DO NOT COMMIT)
+tutorial-video/
+out/
+vo-script-pmb.md
