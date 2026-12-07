@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $post->title . ' - Blog MATLA')
+@section('meta_description', $post->display_excerpt)
 
 @section('content')
 @php
@@ -10,57 +11,49 @@
 @endphp
 
 <article class="min-h-screen bg-white">
-    {{-- ========== HERO HEADER (MATCHING PROGRAM STUDI BANNER) ========== --}}
-    <header class="pt-28 pb-16 relative overflow-hidden" style="background-image: url('{{ asset('assets/bg-aksen.png') }}'); background-size: cover; background-position: center;">
-        <div class="container mx-auto px-6 lg:px-16 relative z-10">
+    {{-- ========== CLEAN EDITORIAL ARTICLE HEADER (NO BACKGROUND BANNER) ========== --}}
+    <header class="pt-28 md:pt-32 pb-8 bg-white">
+        <div class="container mx-auto px-6 lg:px-16">
             <div class="max-w-3xl mx-auto">
-                <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs font-bold text-emerald-100/85 mb-5">
-                    <a href="{{ url('/') }}" class="hover:text-[#FCA900] transition-colors">Beranda</a>
+                <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#52635B] mb-5">
+                    <a href="{{ url('/') }}" class="hover:text-[#006837] transition-colors">Beranda</a>
                     <span aria-hidden="true">/</span>
-                    <a href="{{ route('blog.index') }}" class="hover:text-[#FCA900] transition-colors">Blog</a>
+                    <a href="{{ route('blog.index') }}" class="hover:text-[#006837] transition-colors">Blog</a>
                     @if($post->category)
                         <span aria-hidden="true">/</span>
-                        <a href="{{ route('blog.index', ['kategori' => $post->category->slug]) }}" class="text-[#FED066] hover:underline">
+                        <a href="{{ route('blog.index', ['kategori' => $post->category->slug]) }}" class="text-[#006837] font-bold hover:underline">
                             {{ $post->category->name }}
                         </a>
                     @endif
                 </nav>
 
-                <div class="flex flex-wrap items-center gap-2.5 mb-4">
-                    @if($post->category)
-                        <a href="{{ route('blog.index', ['kategori' => $post->category->slug]) }}" class="px-3 py-1 rounded-md bg-[#FCA900] text-[#14231B] text-[11px] font-black uppercase tracking-wider">
+                @if($post->category)
+                    <div class="mb-4">
+                        <a
+                            href="{{ route('blog.index', ['kategori' => $post->category->slug]) }}"
+                            class="inline-flex items-center px-3 py-1 rounded-full bg-[#EEF7F2] text-[#006837] text-[11px] font-extrabold uppercase tracking-wider hover:bg-[#DCF0E4] transition-colors"
+                        >
                             {{ $post->category->name }}
                         </a>
-                    @endif
-                    <span class="text-xs font-semibold text-emerald-100/90">
-                        {{ ($post->published_at ?? $post->created_at)->translatedFormat('d F Y') }}
-                    </span>
-                    <span class="text-emerald-200/50" aria-hidden="true">&middot;</span>
-                    <span class="text-xs font-semibold text-emerald-100/90">
-                        {{ $post->reading_time }} menit baca
-                    </span>
-                </div>
+                    </div>
+                @endif
 
-                <h1 class="text-3xl sm:text-4xl md:text-5xl font-black text-white leading-tight tracking-tight mb-5">
+                <h1 class="text-3xl sm:text-4xl md:text-[42px] font-black text-[#14231B] leading-[1.18] tracking-tight">
                     {{ $post->title }}
                 </h1>
 
-                <div class="w-16 h-1.5 bg-emerald-400 mb-6"></div>
-
-                @if($post->excerpt)
-                    <p class="text-base sm:text-lg text-emerald-50/90 leading-relaxed font-medium">
-                        {{ $post->excerpt }}
-                    </p>
-                @endif
-
-                <div class="mt-7 pt-5 border-t border-white/15 flex flex-wrap items-center justify-between gap-4">
+                <div class="mt-6 pt-5 border-t border-gray-200 flex flex-wrap items-center justify-between gap-4">
                     <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-full bg-[#FCA900] text-[#14231B] font-black text-sm flex items-center justify-center shrink-0" aria-hidden="true">
+                        <div class="w-10 h-10 rounded-full bg-[#006837] text-white font-black text-sm flex items-center justify-center shrink-0" aria-hidden="true">
                             {{ strtoupper(substr($post->author_name, 0, 1)) }}
                         </div>
                         <div>
-                            <p class="text-sm font-extrabold text-white">{{ $post->author_name }}</p>
-                            <p class="text-xs text-emerald-100/80">Penulis · Matla Islamic Academy</p>
+                            <p class="text-sm font-extrabold text-[#14231B]">{{ $post->author_name }}</p>
+                            <p class="text-xs text-[#52635B] font-medium">
+                                {{ ($post->published_at ?? $post->created_at)->translatedFormat('d F Y') }}
+                                <span class="mx-1.5" aria-hidden="true">&middot;</span>
+                                {{ $post->reading_time }} menit baca
+                            </p>
                         </div>
                     </div>
 
@@ -69,7 +62,7 @@
                             href="{{ $post->external_link }}"
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-lg bg-[#FCA900] hover:bg-[#E09600] text-[#14231B] font-black text-xs uppercase tracking-widest transition-colors"
+                            class="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-lg bg-[#006837] hover:bg-[#005A2F] text-white font-black text-xs uppercase tracking-widest transition-colors"
                         >
                             Kunjungi Tautan Karya
                         </a>
@@ -80,24 +73,22 @@
     </header>
 
     {{-- ========== MAIN ARTICLE BODY ========== --}}
-    <div class="container mx-auto px-6 lg:px-16 py-12 md:py-16">
+    <div class="container mx-auto px-6 lg:px-16 pb-16">
         <div class="max-w-3xl mx-auto">
             @if($post->thumbnail_url)
-                <figure class="mb-10">
-                    <div class="rounded-2xl overflow-hidden border border-gray-200 bg-[#F4F8F6] aspect-[16/9]">
+                <figure class="my-8 flex justify-center">
+                    <div class="w-full max-w-md rounded-2xl overflow-hidden border border-gray-200 shadow-sm bg-[#10192B]">
                         <img
                             src="{{ $post->thumbnail_url }}"
                             alt="{{ $post->title }}"
-                            width="1200"
-                            height="675"
                             fetchpriority="high"
-                            class="w-full h-full object-cover"
+                            class="w-full h-auto block"
                         >
                     </div>
                 </figure>
             @endif
 
-            <div class="blog-prose">
+            <div class="blog-prose mt-8">
                 @if($hasHtmlTags)
                     {!! \App\Models\BlogPost::sanitizeContent($post->content) !!}
                 @else
@@ -144,41 +135,73 @@
         </div>
     </div>
 
-    {{-- ========== RELATED POSTS ========== --}}
-    @if($relatedPosts->isNotEmpty())
-        <section class="bg-gray-50 border-t border-gray-100 py-14 md:py-16">
-            <div class="container mx-auto px-6 lg:px-16">
-                <div class="flex items-center justify-between mb-8">
-                    <h2 class="text-xl sm:text-2xl font-black text-[#14231B] tracking-tight uppercase">Tulisan Lainnya</h2>
-                    <a href="{{ route('blog.index') }}" class="text-xs font-black uppercase tracking-wider text-[#006837] hover:underline">Lihat Semua</a>
+    {{-- ========== RELATED POSTS SECTION ========== --}}
+    <section class="bg-[#F7FAF8] border-t border-gray-200 py-14 md:py-16" aria-labelledby="related-posts-heading">
+        <div class="container mx-auto px-6 lg:px-16">
+            <div class="max-w-6xl mx-auto">
+                <div class="flex items-center justify-between gap-4 mb-8">
+                    <div>
+                        <p class="text-[11px] font-black uppercase tracking-widest text-[#006837] mb-1">Baca Juga</p>
+                        <h2 id="related-posts-heading" class="text-2xl font-black text-[#14231B] tracking-tight">Related Posts</h2>
+                    </div>
+                    <a href="{{ route('blog.index') }}" class="text-xs font-black uppercase tracking-wider text-[#006837] hover:underline shrink-0">
+                        Lihat Semua
+                    </a>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    @foreach($relatedPosts as $rel)
-                        <article class="group bg-white border border-gray-200 rounded-xl overflow-hidden flex flex-col hover:border-[#006837] transition-colors">
-                            <a href="{{ route('blog.show', $rel->slug) }}" class="block aspect-[16/10] bg-[#EEF7F2] overflow-hidden">
-                                @if($rel->thumbnail_url)
-                                    <img src="{{ $rel->thumbnail_url }}" alt="{{ $rel->title }}" width="480" height="300" loading="lazy" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]">
-                                @else
-                                    <div class="w-full h-full flex items-center justify-center">
-                                        <img src="{{ asset('assets/logo-bulat.png') }}" alt="Logo MATLA" width="40" height="40" class="w-10 h-10 object-contain opacity-80">
+                @if($relatedPosts->isNotEmpty())
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                        @foreach($relatedPosts as $rel)
+                            <article class="group bg-white border border-gray-200 rounded-2xl overflow-hidden flex flex-col hover:border-[#006837] hover:shadow-md transition-all">
+                                <a href="{{ route('blog.show', $rel->slug) }}" class="block relative aspect-[4/5] w-full bg-[#10192B] overflow-hidden">
+                                    <span class="absolute top-3.5 right-3.5 z-10 px-3 py-1 rounded-full bg-[#006837] text-white text-[10px] font-extrabold uppercase tracking-wider shadow-sm">
+                                        {{ $rel->category->name ?? 'Artikel' }}
+                                    </span>
+                                    @if($rel->thumbnail_url)
+                                        <img
+                                            src="{{ $rel->thumbnail_url }}"
+                                            alt="{{ $rel->title }}"
+                                            width="540"
+                                            height="675"
+                                            loading="lazy"
+                                            class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                                        >
+                                    @else
+                                        <div class="w-full h-full flex flex-col items-center justify-center p-6 bg-[#EEF7F2]">
+                                            <img src="{{ asset('assets/logo-bulat.png') }}" alt="Logo MATLA" width="48" height="48" class="w-12 h-12 object-contain opacity-85">
+                                        </div>
+                                    @endif
+                                </a>
+                                <div class="p-6 flex-1 flex flex-col">
+                                    <h3 class="text-lg font-extrabold text-[#14231B] leading-snug line-clamp-2 group-hover:text-[#006837] transition-colors">
+                                        <a href="{{ route('blog.show', $rel->slug) }}">{{ $rel->title }}</a>
+                                    </h3>
+                                    <p class="mt-2.5 text-sm text-[#52635B] leading-relaxed line-clamp-2 flex-1">
+                                        {{ $rel->display_excerpt }}
+                                    </p>
+                                    <div class="mt-4 pt-3.5 border-t border-gray-100 flex items-center justify-between text-xs text-[#52635B]">
+                                        <span class="font-semibold">{{ ($rel->published_at ?? $rel->created_at)->translatedFormat('d M Y') }}</span>
+                                        <a href="{{ route('blog.show', $rel->slug) }}" class="font-black uppercase tracking-wider text-[#006837] hover:underline">
+                                            Baca
+                                        </a>
                                     </div>
-                                @endif
-                            </a>
-                            <div class="p-6 flex-1 flex flex-col">
-                                <p class="text-[11px] font-bold uppercase tracking-wider text-[#006837]">
-                                    {{ $rel->category->name ?? 'Artikel' }}
-                                    <span class="text-[#52635B] font-semibold">&middot; {{ ($rel->published_at ?? $rel->created_at)->translatedFormat('d M Y') }}</span>
-                                </p>
-                                <h3 class="mt-2 text-base font-black text-[#14231B] leading-snug line-clamp-2 group-hover:text-[#006837] transition-colors">
-                                    <a href="{{ route('blog.show', $rel->slug) }}">{{ $rel->title }}</a>
-                                </h3>
-                            </div>
-                        </article>
-                    @endforeach
-                </div>
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+                @else
+                    <div class="bg-white border border-gray-200 rounded-2xl p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div>
+                            <p class="text-base font-extrabold text-[#14231B]">Artikel terkait lainnya sedang disiapkan</p>
+                            <p class="mt-1 text-sm text-[#52635B]">Tulisan terbaru yang ditayangkan akan tampil otomatis di bagian ini.</p>
+                        </div>
+                        <a href="{{ route('blog.index') }}" class="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-xl bg-[#006837] hover:bg-[#005A2F] text-white font-black text-xs uppercase tracking-widest transition-colors shrink-0">
+                            Jelajahi Blog
+                        </a>
+                    </div>
+                @endif
             </div>
-        </section>
-    @endif
+        </div>
+    </section>
 </article>
 @endsection

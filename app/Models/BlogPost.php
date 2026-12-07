@@ -61,7 +61,20 @@ class BlogPost extends Model
             return null;
         }
 
-        return asset('blog-images/' . $this->thumbnail);
+        $url = asset('blog-images/' . $this->thumbnail);
+        $cpanelPath = '/home/cnnelcmz/public_html/blog-images/' . $this->thumbnail;
+        $localPath = public_path('blog-images/' . $this->thumbnail);
+
+        $version = null;
+        if (is_file($cpanelPath)) {
+            $version = filemtime($cpanelPath);
+        } elseif (is_file($localPath)) {
+            $version = filemtime($localPath);
+        } elseif ($this->updated_at) {
+            $version = $this->updated_at->timestamp;
+        }
+
+        return $version ? ($url . '?v=' . $version) : $url;
     }
 
     public function getReadingTimeAttribute(): int

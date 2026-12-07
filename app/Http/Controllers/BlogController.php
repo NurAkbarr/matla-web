@@ -37,21 +37,12 @@ class BlogController extends Controller
             });
 
         $isGalleryMode = $activeCategory && $activeCategory->slug === 'galeri';
-        $featuredPost = null;
 
-        // Show editorial featured split on page 1 when not searching and not in gallery grid mode
-        if ((int) $request->query('page', 1) === 1 && $search === '' && !$isGalleryMode) {
-            $featuredPost = (clone $baseQuery)
-                ->orderByDesc('is_featured')
-                ->latestPublished()
-                ->first();
-        }
-
-        $postsQuery = (clone $baseQuery)
-            ->when($featuredPost, fn ($q) => $q->where('id', '!=', $featuredPost->id))
-            ->latestPublished();
-
-        $posts = $postsQuery->paginate($isGalleryMode ? 12 : 9)->withQueryString();
+        $posts = (clone $baseQuery)
+            ->orderByDesc('is_featured')
+            ->latestPublished()
+            ->paginate($isGalleryMode ? 12 : 9)
+            ->withQueryString();
 
         return view('blog.index', compact(
             'categories',
@@ -59,7 +50,6 @@ class BlogController extends Controller
             'activeCategorySlug',
             'search',
             'totalPublished',
-            'featuredPost',
             'posts',
             'isGalleryMode'
         ));
