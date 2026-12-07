@@ -14,7 +14,7 @@ class BlogInitialArticleSeeder extends Seeder
             ['slug' => 'artikel'],
             [
                 'name' => 'Artikel',
-                'description' => 'Artikel keislaman, panduan kuliah, dan kabar kegiatan resmi Matla Islamic University.',
+                'description' => 'Artikel keislaman, panduan kuliah, dan kabar kegiatan resmi Matla Islamic Academy.',
                 'order' => 1,
                 'is_active' => true,
             ]
