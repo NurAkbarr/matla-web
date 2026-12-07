@@ -74,15 +74,15 @@
                     </div>
                 </div>
 
-                <!-- Link Grup WhatsApp Camaba per Prodi -->
+                <!-- Link Grup WhatsApp Resmi per Prodi -->
                 <div class="p-5 md:p-8 bg-emerald-50/60 rounded-3xl border border-emerald-100 space-y-5">
                     <div>
-                        <h3 class="text-base md:text-lg font-bold text-gray-900">Link Grup WhatsApp Camaba per Prodi</h3>
-                        <p class="text-xs text-gray-600 mt-1">Ditampilkan sebagai tombol masuk grup WhatsApp di halaman sukses pendaftaran sesuai program studi yang dipilih camaba.</p>
+                        <h3 class="text-base md:text-lg font-bold text-gray-900">Link Grup WhatsApp Resmi per Prodi</h3>
+                        <p class="text-xs text-gray-600 mt-1">Ditampilkan sebagai tombol masuk grup WhatsApp di halaman sukses pendaftaran sesuai program studi yang dipilih pendaftar.</p>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div class="space-y-2">
-                            <label for="pmb_wa_group_pai" class="text-xs md:text-sm font-bold text-gray-700 block">Link Grup WA S1 PAI</label>
+                            <label for="pmb_wa_group_pai" class="text-xs md:text-sm font-bold text-gray-700 block">Link Grup WA PAI - Semester 1 - Angkatan 5</label>
                             <input id="pmb_wa_group_pai" type="url" name="pmb_wa_group_pai" value="{{ old('pmb_wa_group_pai', $settings['pmb_wa_group_pai']) }}"
                                 class="w-full px-4 md:px-5 py-3 md:py-4 bg-white border border-emerald-200 rounded-xl md:rounded-2xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary text-gray-700 font-medium text-sm transition-all"
                                 placeholder="https://chat.whatsapp.com/...">
@@ -90,7 +90,7 @@
                         </div>
 
                         <div class="space-y-2">
-                            <label for="pmb_wa_group_idad" class="text-xs md:text-sm font-bold text-gray-700 block">Link Grup WA I'dad Lughowi</label>
+                            <label for="pmb_wa_group_idad" class="text-xs md:text-sm font-bold text-gray-700 block">Link Grup WA Idad Lughowi - Semester 1 - Angkatan 5</label>
                             <input id="pmb_wa_group_idad" type="url" name="pmb_wa_group_idad" value="{{ old('pmb_wa_group_idad', $settings['pmb_wa_group_idad']) }}"
                                 class="w-full px-4 md:px-5 py-3 md:py-4 bg-white border border-emerald-200 rounded-xl md:rounded-2xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary text-gray-700 font-medium text-sm transition-all"
                                 placeholder="https://chat.whatsapp.com/...">

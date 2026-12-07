@@ -304,7 +304,7 @@
                         </span>
                     </button>
                     <p class="mt-4 text-xs sm:text-sm text-gray-500 font-medium text-center max-w-md">
-                        Setelah klik Daftar Sekarang, Anda akan diarahkan ke halaman konfirmasi untuk masuk ke grup WhatsApp calon mahasiswa baru sesuai program studi yang dipilih.
+                        Setelah klik Daftar Sekarang, Anda akan diarahkan ke halaman konfirmasi untuk masuk ke grup WhatsApp resmi sesuai program studi yang dipilih.
                     </p>
                 </div>
             </div>

@@ -100,7 +100,7 @@
             </div>
 
             <h2 class="text-3xl font-black text-gray-900 mb-2">SELAMAT ANDA LULUS!</h2>
-            <p class="text-gray-500 font-medium mb-8">Alhamdulillah, Anda telah resmi diterima sebagai Mahasiswa Baru Matla Islamic University.</p>
+            <p class="text-gray-500 font-medium mb-8">Alhamdulillah, Anda telah resmi diterima sebagai Mahasiswa Baru Matla Islamic Academy.</p>
 
             <a href="{{ route('pmb.loa', $registration->registration_code) }}" target="_blank" class="w-full md:w-auto inline-flex items-center justify-center px-8 py-4 bg-primary hover:bg-primary-dark text-white font-bold rounded-2xl shadow-xl shadow-primary/20 transition-all text-lg mb-4">
                 <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>

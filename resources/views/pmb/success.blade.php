@@ -59,7 +59,7 @@
                     <div class="flex-1 min-w-0">
                         <p class="text-sm font-extrabold text-[#14231B]">Langkah Selanjutnya: Gabung {{ $waGroupLabel }}</p>
                         <p class="text-xs text-[#3C4A43] mt-1 leading-relaxed">
-                            Silakan bergabung ke grup WhatsApp resmi calon mahasiswa baru sesuai program studi pilihan Anda untuk mendapatkan informasi verifikasi dan jadwal kelas.
+                            Silakan bergabung ke grup WhatsApp resmi sesuai program studi pilihan Anda untuk mendapatkan informasi verifikasi dan jadwal kelas.
                         </p>
                     </div>
                 </div>

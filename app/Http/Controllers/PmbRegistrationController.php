@@ -251,8 +251,8 @@ class PmbRegistrationController extends Controller
             : (\App\Models\Setting::get_value('pmb_wa_group_pai', self::DEFAULT_WA_GROUP_PAI) ?: self::DEFAULT_WA_GROUP_PAI);
 
         $waGroupLabel = $isIdad
-            ? "Grup WhatsApp Camaba I'dad Lughowi"
-            : 'Grup WhatsApp Camaba S1 PAI';
+            ? 'Grup Idad Lughowi - Semester 1 - Angkatan 5'
+            : 'Grup PAI - Semester 1 - Angkatan 5';
 
         return view('pmb.success', compact('registration', 'waGroupUrl', 'waGroupLabel'));
     }
