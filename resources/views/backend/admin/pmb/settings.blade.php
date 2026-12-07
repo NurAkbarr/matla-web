@@ -77,8 +77,8 @@
                 <!-- Link Grup WhatsApp Camaba per Prodi -->
                 <div class="p-5 md:p-8 bg-emerald-50/60 rounded-3xl border border-emerald-100 space-y-5">
                     <div>
-                        <h3 class="text-base md:text-lg font-bold text-gray-900">Link Grup WhatsApp Camaba (Redirect Setelah Submit)</h3>
-                        <p class="text-xs text-gray-600 mt-1">Calon mahasiswa akan otomatis diarahkan ke grup WhatsApp sesuai program studi yang dipilih setelah mengirim formulir pendaftaran.</p>
+                        <h3 class="text-base md:text-lg font-bold text-gray-900">Link Grup WhatsApp Camaba per Prodi</h3>
+                        <p class="text-xs text-gray-600 mt-1">Ditampilkan sebagai tombol masuk grup WhatsApp di halaman sukses pendaftaran sesuai program studi yang dipilih camaba.</p>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div class="space-y-2">

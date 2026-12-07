@@ -8,31 +8,8 @@
         <div
             class="bg-white rounded-3xl shadow-xl p-7 sm:p-10 md:p-12 text-center border border-[#E3EBE7]"
             x-data="{
-                seconds: 5,
-                paused: false,
                 copied: false,
-                waUrl: @js($waGroupUrl),
                 regCode: @js($registration->registration_code),
-                timer: null,
-                init() {
-                    this.startTimer();
-                },
-                startTimer() {
-                    if (this.timer) clearInterval(this.timer);
-                    this.timer = setInterval(() => {
-                        if (this.paused) return;
-                        if (this.seconds <= 1) {
-                            this.seconds = 0;
-                            clearInterval(this.timer);
-                            window.location.href = this.waUrl;
-                        } else {
-                            this.seconds--;
-                        }
-                    }, 1000);
-                },
-                togglePause() {
-                    this.paused = !this.paused;
-                },
                 copyCode() {
                     if (navigator.clipboard && navigator.clipboard.writeText) {
                         navigator.clipboard.writeText(this.regCode);
@@ -71,7 +48,7 @@
                 </div>
             </div>
 
-            <!-- Auto-Redirect Box ke Grup WhatsApp Prodi -->
+            <!-- Tombol Gabung Grup WhatsApp Prodi -->
             <div class="bg-[#EEF7F2] border border-[#A3CDB6] rounded-2xl p-5 mb-6 text-left">
                 <div class="flex items-start gap-3">
                     <div class="w-10 h-10 rounded-xl bg-[#128C4A] text-white flex items-center justify-center shrink-0 mt-0.5">
@@ -81,34 +58,21 @@
                     </div>
                     <div class="flex-1 min-w-0">
                         <p class="text-sm font-extrabold text-[#14231B]">Langkah Selanjutnya: Gabung {{ $waGroupLabel }}</p>
-                        <p class="text-xs text-[#3C4A43] mt-1 leading-relaxed" aria-live="polite">
-                            <span x-show="!paused && seconds > 0">
-                                Anda akan diarahkan otomatis dalam <strong class="text-[#004D28]" x-text="seconds"></strong> detik. Simpan nomor registrasi Anda terlebih dahulu.
-                            </span>
-                            <span x-show="!paused && seconds === 0" x-cloak>
-                                Sedang membuka Grup WhatsApp... Jika belum terbuka otomatis, silakan ketuk tombol hijau di bawah.
-                            </span>
-                            <span x-show="paused" x-cloak>
-                                Pengalihan otomatis dijeda. Anda bisa mencatat nomor registrasi, lalu ketuk tombol hijau di bawah untuk bergabung.
-                            </span>
+                        <p class="text-xs text-[#3C4A43] mt-1 leading-relaxed">
+                            Silakan bergabung ke grup WhatsApp resmi calon mahasiswa baru sesuai program studi pilihan Anda untuk mendapatkan informasi verifikasi dan jadwal kelas.
                         </p>
                     </div>
                 </div>
 
-                <div class="mt-4 flex flex-col sm:flex-row gap-2.5">
+                <div class="mt-4">
                     <a
                         href="{{ $waGroupUrl }}"
-                        class="flex-1 min-h-[48px] px-5 py-3 bg-[#128C4A] hover:bg-[#0F763E] text-white rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-colors shadow-sm cursor-pointer"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="w-full min-h-[48px] px-5 py-3 bg-[#128C4A] hover:bg-[#0F763E] text-white rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-colors shadow-sm cursor-pointer"
                     >
-                        <span>Gabung {{ $waGroupLabel }}</span>
+                        <span>Masuk {{ $waGroupLabel }}</span>
                     </a>
-                    <button
-                        type="button"
-                        @click="togglePause()"
-                        x-show="seconds > 0"
-                        class="min-h-[48px] px-4 py-3 bg-white hover:bg-[#F4F8F6] text-[#14231B] border border-[#A3CDB6] rounded-xl font-bold text-xs transition-colors cursor-pointer shrink-0"
-                        x-text="paused ? 'Lanjutkan Hitung' : 'Tahan Dulu'"
-                    ></button>
                 </div>
             </div>
 
