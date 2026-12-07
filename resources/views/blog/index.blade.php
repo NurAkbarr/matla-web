@@ -278,30 +278,6 @@
         </div>
     </section>
 
-    {{-- ========== CTA SECTION (CONSISTENT WITH PROGRAM STUDI) ========== --}}
-    <section class="py-16 md:py-20 bg-gray-50">
-        <div class="container mx-auto px-6 lg:px-16">
-            <div class="rounded-3xl p-10 md:p-16 text-center relative overflow-hidden shadow-xl" style="background-image: url('{{ asset('assets/bg-aksen.png') }}'); background-size: cover; background-position: center;">
-                <h2 class="text-2xl sm:text-3xl md:text-4xl font-black text-white mb-5 uppercase tracking-tight relative z-10">
-                    Ingin Kuliah Ilmu Syar'i &amp; Skill Industri?
-                </h2>
-                <p class="text-emerald-50/85 mb-9 text-base md:text-lg max-w-2xl mx-auto font-medium leading-relaxed relative z-10">
-                    Bergabunglah bersama keluarga besar Matla Islamic Academy dan kembangkan karya ilmiah serta kompetensi digital Anda.
-                </p>
-                <div class="flex flex-col sm:flex-row justify-center gap-4 relative z-10">
-                    @if(\App\Models\Setting::get_value('pmb_is_open', '1') == '1')
-                        <a href="{{ route('pmb') }}" class="inline-flex items-center justify-center min-h-[48px] px-10 py-3.5 bg-[#FCA900] hover:bg-[#E09600] text-[#14231B] rounded-xl font-black text-xs uppercase tracking-widest transition-colors">
-                            Info &amp; Daftar PMB
-                        </a>
-                    @endif
-                    <a href="{{ route('informasi.prodi') }}" class="inline-flex items-center justify-center min-h-[48px] px-10 py-3.5 bg-white/10 hover:bg-white/20 border border-white/30 text-white rounded-xl font-black text-xs uppercase tracking-widest transition-colors">
-                        Lihat Program Studi
-                    </a>
-                </div>
-            </div>
-        </div>
-    </section>
-
     {{-- Gallery Lightbox Modal (Accessible, Esc-closable) --}}
     <div
         x-show="lightboxOpen"
