@@ -58,6 +58,13 @@ return [
             'visibility' => 'public',
         ],
 
+        'direct_qris_test' => [
+            'driver' => 'local',
+            'root' => (file_exists('/home/cnnelcmz/public_html') ? '/home/cnnelcmz/public_html' : public_path()) . '/qris-test-proofs',
+            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/qris-test-proofs',
+            'visibility' => 'public',
+        ],
+
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),

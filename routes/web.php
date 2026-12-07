@@ -633,6 +633,18 @@ Route::middleware(['auth', 'role:keuangan,super_admin,admin'])->group(function (
 Route::get('/blog', [\App\Http\Controllers\BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/{slug}', [\App\Http\Controllers\BlogController::class, 'show'])->name('blog.show');
 
+// Isolated Sandbox: Uji Coba Pembayaran QRIS Dinamis + Kode Unik (tanpa login, terpisah dari PMB/Keuangan)
+Route::prefix('test-qris')->name('qris_test.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\QrisTestController::class, 'index'])->name('index');
+    Route::post('/', [\App\Http\Controllers\QrisTestController::class, 'store'])->middleware('throttle:20,1')->name('store');
+    Route::get('/verifikasi', [\App\Http\Controllers\QrisTestController::class, 'verifyPanel'])->name('verify_panel');
+    Route::get('/{referenceCode}', [\App\Http\Controllers\QrisTestController::class, 'show'])->name('show');
+    Route::post('/{referenceCode}/upload', [\App\Http\Controllers\QrisTestController::class, 'uploadProof'])->middleware('throttle:15,1')->name('upload');
+    Route::post('/{referenceCode}/verify', [\App\Http\Controllers\QrisTestController::class, 'verify'])->middleware('throttle:30,1')->name('verify');
+    Route::post('/{referenceCode}/reject', [\App\Http\Controllers\QrisTestController::class, 'reject'])->middleware('throttle:30,1')->name('reject');
+    Route::delete('/{referenceCode}', [\App\Http\Controllers\QrisTestController::class, 'destroy'])->middleware('throttle:30,1')->name('destroy');
+});
+
 Route::prefix('informasi')->name('informasi.')->group(function () {
     Route::get('/program-studi', [InformasiController::class, 'programStudi'])->name('prodi');
     Route::get('/karya-mahasiswa', [InformasiController::class, 'karyaMahasiswa'])->name('karya-mahasiswa');
