@@ -59,51 +59,10 @@
                         <a href="{{ url('/') }}#beranda" :class="isGreen ? 'text-white/90 hover:text-amber-400' : 'text-gray-600 hover:text-primary'" class="font-semibold transition-colors">Beranda</a>
                         <a href="{{ url('/') }}#tentang" :class="isGreen ? 'text-white/90 hover:text-amber-400' : 'text-gray-600 hover:text-primary'" class="font-semibold transition-colors">Tentang</a>
                         <a href="{{ url('/') }}#keunggulan" :class="isGreen ? 'text-white/90 hover:text-amber-400' : 'text-gray-600 hover:text-primary'" class="font-semibold transition-colors">Keunggulan</a>
-                        
-                        <!-- Dropdown Menu -->
-                        <div class="relative group">
-                            <button :class="isGreen ? 'text-white/90 hover:text-amber-400' : 'text-gray-600 hover:text-primary'" class="flex items-center space-x-1 font-semibold transition-colors outline-none pb-1">
-                                <span>Informasi</span>
-                                <svg class="w-4 h-4 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                                </svg>
-                            </button>
-                            <div class="absolute left-0 mt-2 w-56 bg-white rounded-xl shadow-xl border border-gray-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50 overflow-hidden transform group-hover:translate-y-0 translate-y-2">
-                                <div class="p-2 space-y-1">
-                                    <a href="{{ route('informasi.prodi') }}" class="block px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-emerald-50 hover:text-primary rounded-lg transition-colors">Program Studi</a>
-                                    <a href="{{ route('informasi.karya-mahasiswa') }}" class="block px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-emerald-50 hover:text-primary rounded-lg transition-colors">Karya Mahasiswa</a>
-                                    <a href="{{ route('informasi.karya-dosen') }}" class="block px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-emerald-50 hover:text-primary rounded-lg transition-colors">Karya Dosen</a>
-                                    <a href="{{ route('informasi.staf-pengajar') }}" class="block px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-emerald-50 hover:text-primary rounded-lg transition-colors">Staf Pengajar</a>
-                                    <a href="{{ route('informasi.galeri') }}" class="block px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-emerald-50 hover:text-primary rounded-lg transition-colors">Galeri</a>
-                                    {{-- <a href="{{ route('informasi.struktur-organisasi') }}" class="block px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-emerald-50 hover:text-primary rounded-lg transition-colors">Struktur Organisasi</a> --}}
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Layanan Dropdown -->
-                        <div class="relative group">
-                            <button :class="isGreen ? 'text-white/90 hover:text-amber-400' : 'text-gray-600 hover:text-primary'" class="flex items-center space-x-1 font-semibold transition-colors outline-none pb-1">
-                                <span>Layanan</span>
-                                <svg class="w-4 h-4 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                                </svg>
-                            </button>
-                            <div class="absolute left-0 mt-2 w-56 bg-white rounded-xl shadow-xl border border-gray-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50 overflow-hidden transform group-hover:translate-y-0 translate-y-2">
-                                <div class="p-2 space-y-1">
-                                    <a href="{{ route('informasi.leaderboard') }}" class="flex items-center space-x-3 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-emerald-50 hover:text-primary rounded-lg transition-colors">
-                                        <svg class="w-4 h-4 text-primary/60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
-                                        <span>Duta Kampus</span>
-                                    </a>
-                                    <a href="https://bendahara.matla.id/login-form" target="_blank" class="flex items-center space-x-3 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-emerald-50 hover:text-primary rounded-lg transition-colors">
-                                        <svg class="w-4 h-4 text-primary/60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
-                                        <span>Kuitansi Matla</span>
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-
-                        <a href="{{ route('pmb') }}" :class="isGreen ? 'text-white/90 hover:text-amber-400' : 'text-gray-600 hover:text-primary'" class="font-semibold transition-colors">PMB</a>
-                        <a href="{{ route('kontak') }}" :class="isGreen ? 'text-white/90 hover:text-amber-400' : 'text-gray-600 hover:text-primary'" class="font-semibold transition-colors">Kontak</a>
+                        <a href="{{ route('informasi.prodi') }}" :class="isGreen ? 'text-white/90 hover:text-amber-400' : '{{ request()->routeIs('informasi.prodi') ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary' }}'" class="font-semibold transition-colors">Program Studi</a>
+                        <a href="{{ route('blog.index') }}" :class="isGreen ? 'text-white/90 hover:text-amber-400' : '{{ request()->routeIs('blog.*') ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary' }}'" class="font-semibold transition-colors">Blog</a>
+                        <a href="{{ route('pmb') }}" :class="isGreen ? 'text-white/90 hover:text-amber-400' : '{{ request()->routeIs('pmb*') ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary' }}'" class="font-semibold transition-colors">PMB</a>
+                        <a href="{{ route('kontak') }}" :class="isGreen ? 'text-white/90 hover:text-amber-400' : '{{ request()->routeIs('kontak') ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary' }}'" class="font-semibold transition-colors">Kontak</a>
                     </div>
                     @endif
 
@@ -224,46 +183,14 @@
                             <button type="submit" class="w-full text-left text-red-600 font-bold">Keluar</button>
                         </form>
                     @else
-                        <a href="{{ url('/') }}#beranda" @click="mobileNavOpen = false" class="mobile-nav-link block px-4 py-2 text-gray-700 font-medium rounded-md hover:bg-gray-50 hover:text-primary transition-all">Beranda</a>
-                        <a href="{{ url('/') }}#tentang" @click="mobileNavOpen = false" class="mobile-nav-link block px-4 py-2 text-gray-700 font-medium rounded-md hover:bg-gray-50 hover:text-primary transition-all">Tentang</a>
-                        <a href="{{ url('/') }}#keunggulan" @click="mobileNavOpen = false" class="mobile-nav-link block px-4 py-2 text-gray-700 font-medium rounded-md hover:bg-gray-50 hover:text-primary transition-all">Keunggulan</a>
+                        <a href="{{ url('/') }}#beranda" @click="mobileNavOpen = false" class="mobile-nav-link block px-4 py-2.5 text-gray-700 font-medium rounded-md hover:bg-gray-50 hover:text-primary transition-all">Beranda</a>
+                        <a href="{{ url('/') }}#tentang" @click="mobileNavOpen = false" class="mobile-nav-link block px-4 py-2.5 text-gray-700 font-medium rounded-md hover:bg-gray-50 hover:text-primary transition-all">Tentang</a>
+                        <a href="{{ url('/') }}#keunggulan" @click="mobileNavOpen = false" class="mobile-nav-link block px-4 py-2.5 text-gray-700 font-medium rounded-md hover:bg-gray-50 hover:text-primary transition-all">Keunggulan</a>
+                        <a href="{{ route('informasi.prodi') }}" @click="mobileNavOpen = false" class="mobile-nav-link block px-4 py-2.5 {{ request()->routeIs('informasi.prodi') ? 'text-primary bg-emerald-50 font-bold' : 'text-gray-700 font-medium hover:bg-gray-50 hover:text-primary' }} rounded-md transition-all">Program Studi</a>
+                        <a href="{{ route('blog.index') }}" @click="mobileNavOpen = false" class="mobile-nav-link block px-4 py-2.5 {{ request()->routeIs('blog.*') ? 'text-primary bg-emerald-50 font-bold' : 'text-gray-700 font-medium hover:bg-gray-50 hover:text-primary' }} rounded-md transition-all">Blog</a>
+                        <a href="{{ route('pmb') }}" @click="mobileNavOpen = false" class="mobile-nav-link block px-4 py-2.5 {{ request()->routeIs('pmb*') ? 'text-primary bg-emerald-50 font-bold' : 'text-gray-700 font-medium hover:bg-gray-50 hover:text-primary' }} rounded-md transition-all">PMB</a>
+                        <a href="{{ route('kontak') }}" @click="mobileNavOpen = false" class="mobile-nav-link block px-4 py-2.5 {{ request()->routeIs('kontak') ? 'text-primary bg-emerald-50 font-bold' : 'text-gray-700 font-medium hover:bg-gray-50 hover:text-primary' }} rounded-md transition-all">Kontak</a>
                     @endif
-                    
-                    <!-- Mobile Informas Dropdown -->
-                    <div class="px-4 py-1">
-                        <button id="mobile-informasi-btn" class="flex items-center justify-between w-full py-2 text-gray-700 font-medium hover:text-primary transition-all">
-                            <span>Informasi</span>
-                            <svg id="mobile-informasi-icon" class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                            </svg>
-                        </button>
-                        <div id="mobile-informasi-menu" class="hidden mt-1 ml-4 space-y-1 border-l-2 border-emerald-100 pl-4">
-                            <a href="{{ route('informasi.prodi') }}" @click="mobileNavOpen = false" class="block py-2 text-sm font-medium text-gray-600 hover:text-primary">Program Studi</a>
-                            <a href="{{ route('informasi.karya-mahasiswa') }}" @click="mobileNavOpen = false" class="block py-2 text-sm font-medium text-gray-600 hover:text-primary">Karya Mahasiswa</a>
-                            <a href="{{ route('informasi.karya-dosen') }}" @click="mobileNavOpen = false" class="block py-2 text-sm font-medium text-gray-600 hover:text-primary">Karya Dosen</a>
-                            <a href="{{ route('informasi.staf-pengajar') }}" @click="mobileNavOpen = false" class="block py-2 text-sm font-medium text-gray-600 hover:text-primary">Staf Pengajar</a>
-                            <a href="{{ route('informasi.galeri') }}" @click="mobileNavOpen = false" class="block py-2 text-sm font-medium text-gray-600 hover:text-primary">Galeri</a>
-                            {{-- <a href="{{ route('informasi.struktur-organisasi') }}" class="block py-2 text-sm font-medium text-gray-500 hover:text-primary">Struktur Organisasi</a> --}}
-                        </div>
-                    </div>
-
-                    <a href="{{ route('pmb') }}" @click="mobileNavOpen = false" class="mobile-nav-link block px-4 py-2 text-gray-700 font-medium rounded-md hover:bg-gray-50 hover:text-primary transition-all">PMB</a>
-
-                    <!-- Mobile Layanan Dropdown -->
-                    <div class="px-4 py-1">
-                        <button id="mobile-layanan-btn" class="flex items-center justify-between w-full py-2 text-gray-700 font-medium hover:text-primary transition-all">
-                            <span>Layanan</span>
-                            <svg id="mobile-layanan-icon" class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                            </svg>
-                        </button>
-                        <div id="mobile-layanan-menu" class="hidden mt-1 ml-4 space-y-1 border-l-2 border-emerald-100 pl-4">
-                            <a href="{{ route('informasi.leaderboard') }}" @click="mobileNavOpen = false" class="block py-2 text-sm font-medium text-gray-600 hover:text-primary">Duta Kampus</a>
-                            <a href="https://bendahara.matla.id/login-form" target="_blank" @click="mobileNavOpen = false" class="block py-2 text-sm font-medium text-gray-600 hover:text-primary">Kuitansi Matla</a>
-                        </div>
-                    </div>
-
-                    <a href="{{ route('kontak') }}" @click="mobileNavOpen = false" class="mobile-nav-link block px-4 py-2 text-gray-700 font-medium rounded-md hover:bg-gray-50 hover:text-primary transition-all">Kontak</a>
                     <div class="px-4 pt-2">
                         @auth
                             @php
@@ -363,11 +290,11 @@
                     <div>
                         <h4 class="text-lg font-bold text-[#1F2937] mb-6">Link Cepat</h4>
                         <ul class="space-y-4">
-                            <li><a href="#beranda" class="text-gray-500 hover:text-primary transition-colors text-sm font-medium">Beranda</a></li>
-                            <li><a href="#tentang" class="text-gray-500 hover:text-primary transition-colors text-sm font-medium">Tentang Kami</a></li>
-                            <li><a href="#keunggulan" class="text-gray-500 hover:text-primary transition-colors text-sm font-medium">Keunggulan</a></li>
-                            <li><a href="/pmb" class="text-gray-500 hover:text-primary transition-colors text-sm font-medium">PMB</a></li>
-                            <li><a href="#kontak" class="text-gray-500 hover:text-primary transition-colors text-sm font-medium">Kontak</a></li>
+                            <li><a href="{{ url('/') }}#beranda" class="text-gray-500 hover:text-primary transition-colors text-sm font-medium">Beranda</a></li>
+                            <li><a href="{{ route('informasi.prodi') }}" class="text-gray-500 hover:text-primary transition-colors text-sm font-medium">Program Studi</a></li>
+                            <li><a href="{{ route('blog.index') }}" class="text-gray-500 hover:text-primary transition-colors text-sm font-medium">Blog & Karya</a></li>
+                            <li><a href="{{ route('pmb') }}" class="text-gray-500 hover:text-primary transition-colors text-sm font-medium">PMB</a></li>
+                            <li><a href="{{ route('kontak') }}" class="text-gray-500 hover:text-primary transition-colors text-sm font-medium">Kontak</a></li>
                         </ul>
                     </div>
 
@@ -443,33 +370,6 @@
 
 
         <!-- Scripts -->
-        <script>
-            // Mobile Informasi Dropdown Toggle
-            const mobileInformasiBtn = document.getElementById('mobile-informasi-btn');
-            const mobileInformasiMenu = document.getElementById('mobile-informasi-menu');
-            const mobileInformasiIcon = document.getElementById('mobile-informasi-icon');
-
-            if (mobileInformasiBtn) {
-                mobileInformasiBtn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    mobileInformasiMenu.classList.toggle('hidden');
-                    mobileInformasiIcon.classList.toggle('rotate-180');
-                });
-            }
-
-            // Mobile Layanan Dropdown Toggle
-            const mobileLayananBtn = document.getElementById('mobile-layanan-btn');
-            const mobileLayananMenu = document.getElementById('mobile-layanan-menu');
-            const mobileLayananIcon = document.getElementById('mobile-layanan-icon');
-
-            if (mobileLayananBtn) {
-                mobileLayananBtn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    mobileLayananMenu.classList.toggle('hidden');
-                    mobileLayananIcon.classList.toggle('rotate-180');
-                });
-            }
-        </script>
         @stack('scripts')
         
         @if(Auth::check() && Auth::user()->role === 'mahasiswa')

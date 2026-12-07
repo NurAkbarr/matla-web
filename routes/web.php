@@ -413,6 +413,17 @@ Route::prefix('backend')->name('backend.')->middleware('auth')->group(function (
             'names' => 'admin.pmb.informasi',
         ])->except(['show']);
 
+        // Blog & Karya Management
+        Route::get('/admin/blog/categories', [\App\Http\Controllers\Backend\BlogCategoryController::class, 'index'])->name('admin.blog.categories.index');
+        Route::post('/admin/blog/categories', [\App\Http\Controllers\Backend\BlogCategoryController::class, 'store'])->name('admin.blog.categories.store');
+        Route::put('/admin/blog/categories/{category}', [\App\Http\Controllers\Backend\BlogCategoryController::class, 'update'])->name('admin.blog.categories.update');
+        Route::delete('/admin/blog/categories/{category}', [\App\Http\Controllers\Backend\BlogCategoryController::class, 'destroy'])->name('admin.blog.categories.destroy');
+        Route::post('/admin/blog/{blog}/toggle-publish', [\App\Http\Controllers\Backend\BlogPostController::class, 'togglePublish'])->name('admin.blog.toggle-publish');
+        Route::post('/admin/blog/{blog}/toggle-featured', [\App\Http\Controllers\Backend\BlogPostController::class, 'toggleFeatured'])->name('admin.blog.toggle-featured');
+        Route::resource('/admin/blog', \App\Http\Controllers\Backend\BlogPostController::class, [
+            'names' => 'admin.blog',
+        ])->except(['show']);
+
         // Quick Information Management
         Route::resource('/admin/quick-infos', \App\Http\Controllers\Backend\QuickInfoController::class, [
             'names' => 'admin.quick-infos',
@@ -617,6 +628,10 @@ Route::middleware(['auth', 'role:keuangan,super_admin,admin'])->group(function (
     Route::delete('/keuangan/tagihan/mass', [\App\Http\Controllers\Backend\Keuangan\TagihanController::class, 'destroyMassal']);
     Route::post('/keuangan/tagihan/mass/delete', [\App\Http\Controllers\Backend\Keuangan\TagihanController::class, 'destroyMassal']);
 });
+
+// Public Blog (Artikel, Karya Dosen, Karya Mahasiswa, Galeri)
+Route::get('/blog', [\App\Http\Controllers\BlogController::class, 'index'])->name('blog.index');
+Route::get('/blog/{slug}', [\App\Http\Controllers\BlogController::class, 'show'])->name('blog.show');
 
 Route::prefix('informasi')->name('informasi.')->group(function () {
     Route::get('/program-studi', [InformasiController::class, 'programStudi'])->name('prodi');

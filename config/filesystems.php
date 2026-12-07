@@ -51,6 +51,13 @@ return [
             'visibility' => 'public',
         ],
 
+        'direct_blog' => [
+            'driver' => 'local',
+            'root' => (file_exists('/home/cnnelcmz/public_html') ? '/home/cnnelcmz/public_html' : public_path()) . '/blog-images',
+            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/blog-images',
+            'visibility' => 'public',
+        ],
+
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),

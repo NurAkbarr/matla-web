@@ -142,6 +142,26 @@
 
                     {{-- MANAJEMEN KONTEN --}}
                     <p class="px-3 pt-6 pb-2 text-[10px] font-semibold text-[var(--primary-300)]/70 dark:text-emerald-300/50 uppercase tracking-widest">Manajemen Konten</p>
+
+                    <div x-data="{ open: {{ request()->routeIs('backend.admin.blog.*') ? 'true' : 'false' }} }">
+                        <button type="button" @click="open = !open"
+                                class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all duration-150 group cursor-pointer {{ request()->routeIs('backend.admin.blog.*') ? 'bg-[var(--primary-700)] text-white font-semibold' : 'text-white/75 hover:bg-[var(--primary-700)] hover:text-white' }}">
+                            <div class="flex items-center space-x-3">
+                                <svg class="w-5 h-5 {{ request()->routeIs('backend.admin.blog.*') ? 'text-white' : 'text-white/70 group-hover:text-white' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/>
+                                </svg>
+                                <span class="text-sm">Blog & Karya</span>
+                            </div>
+                            <svg class="w-4 h-4 transition-transform duration-200 text-white/60" :class="open ? 'rotate-180 text-white' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </button>
+                        <div x-show="open" x-cloak class="mt-1 ml-3.5 pl-3 border-l-2 border-[var(--primary-700)] space-y-1">
+                            <a href="{{ route('backend.admin.blog.index') }}" class="block px-3 py-2 rounded-lg text-xs font-medium transition-colors {{ request()->routeIs('backend.admin.blog.index') || request()->routeIs('backend.admin.blog.edit') ? 'text-[var(--secondary-400)] bg-[var(--primary-900)]/60 font-semibold' : 'text-white/70 hover:text-white hover:bg-[var(--primary-700)]/50' }}">Daftar Postingan</a>
+                            <a href="{{ route('backend.admin.blog.create') }}" class="block px-3 py-2 rounded-lg text-xs font-medium transition-colors {{ request()->routeIs('backend.admin.blog.create') ? 'text-[var(--secondary-400)] bg-[var(--primary-900)]/60 font-semibold' : 'text-white/70 hover:text-white hover:bg-[var(--primary-700)]/50' }}">Tulis Postingan</a>
+                            <a href="{{ route('backend.admin.blog.categories.index') }}" class="block px-3 py-2 rounded-lg text-xs font-medium transition-colors {{ request()->routeIs('backend.admin.blog.categories.*') ? 'text-[var(--secondary-400)] bg-[var(--primary-900)]/60 font-semibold' : 'text-white/70 hover:text-white hover:bg-[var(--primary-700)]/50' }}">Kategori Blog</a>
+                        </div>
+                    </div>
                     
                     <a href="{{ route('backend.admin.messages.index') }}" 
                        class="flex items-center space-x-3 px-3.5 py-2.5 rounded-xl transition-all duration-150 group {{ request()->routeIs('backend.admin.messages.*') ? 'bg-[var(--primary-500)] text-white shadow-sm border-l-4 border-[var(--secondary-500)] font-semibold' : 'text-white/75 hover:bg-[var(--primary-700)] hover:text-white' }}">

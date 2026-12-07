@@ -17,22 +17,22 @@ class InformasiController extends Controller
 
     public function karyaMahasiswa()
     {
-        return view('informasi.karya-mahasiswa');
+        return redirect()->route('blog.index', ['kategori' => 'karya-mahasiswa']);
     }
 
     public function karyaDosen()
     {
-        return view('informasi.karya-dosen');
+        return redirect()->route('blog.index', ['kategori' => 'karya-dosen']);
     }
 
     public function stafPengajar()
     {
-        return view('informasi.staf-pengajar');
+        return redirect()->route('informasi.prodi');
     }
 
     public function galeri()
     {
-        return view('informasi.galeri');
+        return redirect()->route('blog.index', ['kategori' => 'galeri']);
     }
 
     public function leaderboard()
