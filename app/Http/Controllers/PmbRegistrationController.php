@@ -232,7 +232,7 @@ class PmbRegistrationController extends Controller
     }
 
     public const DEFAULT_WA_GROUP_PAI = 'https://chat.whatsapp.com/Ilq8HDxy6sM8yQFBvuxk0Q?s=cl&p=a&iam=2';
-    public const DEFAULT_WA_GROUP_IDAD = 'https://chat.whatsapp.com/G0j3H3iRWs3IagpKtPPsTT?s=cl&p=a&iam=2';
+    public const DEFAULT_WA_GROUP_IDAD = 'https://chat.whatsapp.com/HLs23aLXrXo5mBNSpvbovy?s=cl&p=a&iam=2';
 
     public function success($registration_code)
     {
