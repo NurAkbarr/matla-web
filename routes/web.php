@@ -119,6 +119,14 @@ Route::middleware(['auth', 'role:super_admin', 'maintenance.gate'])->prefix('_ma
         \Illuminate\Support\Facades\Artisan::call('config:clear');
         return back()->with('success', 'Server cache (view/cache/config) berhasil dibersihkan.');
     })->middleware('throttle:5,1')->name('maintenance.clear_server_cache');
+
+    Route::post('/read-logs', [\App\Http\Controllers\Backend\MaintenanceController::class, 'readLogs'])
+        ->middleware('throttle:15,1')
+        ->name('maintenance.read_logs');
+
+    Route::post('/clear-logs', [\App\Http\Controllers\Backend\MaintenanceController::class, 'clearLogs'])
+        ->middleware('throttle:5,1')
+        ->name('maintenance.clear_logs');
 });
 
 // ===== FALLBACK ROUTE: Jika Symlink Gagal, Laravel yang akan mengirimkan gambarnya =====
@@ -304,9 +312,9 @@ Route::prefix('backend')->name('backend.')->middleware('auth')->group(function (
     Route::middleware(['role:super_admin,admin'])->group(function () {
         Route::get('/admin/dashboard', [DashboardController::class, 'admin'])->name('admin.dashboard');
 
-        Route::get('/admin/maintenance', function () {
-            return view('backend.admin.maintenance');
-        })->middleware('throttle:30,1')->name('admin.maintenance');
+        Route::get('/admin/maintenance', [\App\Http\Controllers\Backend\MaintenanceController::class, 'index'])
+            ->middleware('throttle:30,1')
+            ->name('admin.maintenance');
         
         // User Management
         Route::get('/admin/users', [\App\Http\Controllers\Backend\UserController::class, 'index'])->name('admin.users.index');
