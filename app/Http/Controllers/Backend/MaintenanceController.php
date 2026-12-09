@@ -41,11 +41,11 @@ class MaintenanceController extends Controller
         if (is_file($path) && is_writable($path)) {
             file_put_contents($path, '');
 
-            return redirect()->route('admin.maintenance')
+            return redirect()->route('backend.admin.maintenance')
                 ->with('success', 'File storage/logs/laravel.log berhasil dikosongkan.');
         }
 
-        return redirect()->route('admin.maintenance')
+        return redirect()->route('backend.admin.maintenance')
             ->with('error', 'File laravel.log tidak ditemukan atau tidak bisa ditulis.');
     }
 
@@ -172,3 +172,4 @@ class MaintenanceController extends Controller
         return number_format($bytes / 1048576, 2, ',', '.') . ' MB';
     }
 }
+
