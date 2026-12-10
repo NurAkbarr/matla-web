@@ -7,7 +7,7 @@
     {{-- Header --}}
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 bg-white p-8 rounded-[2rem] shadow-sm border border-gray-100">
         <div class="flex items-center space-x-4">
-            <a href="{{ route('backend.admin.assignments.show', $assignment->id) }}" class="p-3 bg-slate-50 text-slate-500 hover:text-primary hover:bg-emerald-50 rounded-2xl transition-all">
+            <a href="{{ route('backend.dosen.assignments.show', $assignment->id) }}" class="p-3 bg-slate-50 text-slate-500 hover:text-primary hover:bg-emerald-50 rounded-2xl transition-all">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                 </svg>

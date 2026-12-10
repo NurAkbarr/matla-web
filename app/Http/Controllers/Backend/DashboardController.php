@@ -511,9 +511,4 @@ class DashboardController extends Controller
         $users = User::where('role', 'dosen')->latest()->get();
         return view('backend.admin.dosen', compact('users'));
     }
-
-    public function jadwalPerkuliahan()
-    {
-        return view('backend.admin.jadwal.index');
-    }
 }

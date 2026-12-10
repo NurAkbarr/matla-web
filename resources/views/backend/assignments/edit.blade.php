@@ -6,7 +6,7 @@
 <div class="max-w-4xl mx-auto space-y-8">
     {{-- Header --}}
     <div class="flex items-center space-x-4 bg-white p-8 rounded-[2rem] shadow-sm border border-gray-100">
-        <a href="{{ route('backend.admin.assignments.index') }}" class="p-3 bg-slate-50 text-slate-500 hover:text-primary hover:bg-emerald-50 rounded-2xl transition-all">
+        <a href="{{ route('backend.dosen.assignments.index') }}" class="p-3 bg-slate-50 text-slate-500 hover:text-primary hover:bg-emerald-50 rounded-2xl transition-all">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
             </svg>
@@ -19,7 +19,7 @@
  
     {{-- Form --}}
     <div class="bg-white rounded-[2rem] shadow-sm border border-gray-100 overflow-hidden p-10" x-data="quizBuilder()">
-        <form action="{{ route('backend.admin.assignments.update', $assignment->id) }}" method="POST" enctype="multipart/form-data" class="space-y-8" id="assignmentForm">
+        <form action="{{ route('backend.dosen.assignments.update', $assignment->id) }}" method="POST" enctype="multipart/form-data" class="space-y-8" id="assignmentForm">
             @csrf
             @method('PUT')
             
@@ -238,7 +238,7 @@
  
             {{-- Submit --}}
             <div class="pt-6 border-t border-slate-100 flex justify-end space-x-3">
-                <a href="{{ route('backend.admin.assignments.index') }}" class="px-6 py-4 bg-slate-50 hover:bg-slate-100 text-slate-500 font-bold rounded-2xl text-sm transition-colors">
+                <a href="{{ route('backend.dosen.assignments.index') }}" class="px-6 py-4 bg-slate-50 hover:bg-slate-100 text-slate-500 font-bold rounded-2xl text-sm transition-colors">
                     Batal
                 </a>
                 <button type="submit" class="px-8 py-4 bg-primary hover:bg-primary-dark text-white font-bold rounded-2xl text-sm transition-all shadow-lg shadow-primary/20">

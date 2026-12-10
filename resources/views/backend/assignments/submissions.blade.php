@@ -7,7 +7,7 @@
     {{-- Header --}}
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 bg-white p-8 rounded-[2rem] shadow-sm border border-gray-100">
         <div class="flex items-center space-x-4">
-            <a href="{{ route('backend.admin.assignments.index') }}" class="p-3 bg-slate-50 text-slate-500 hover:text-primary hover:bg-emerald-50 rounded-2xl transition-all">
+            <a href="{{ route('backend.dosen.assignments.index') }}" class="p-3 bg-slate-50 text-slate-500 hover:text-primary hover:bg-emerald-50 rounded-2xl transition-all">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                 </svg>
@@ -114,7 +114,7 @@
                                             <div class="text-[10px] text-slate-400 font-medium italic">— Jawaban dikerjakan di luar sistem</div>
                                         @else
                                             @if($assignment->type === 'quiz')
-                                                <a href="{{ route('backend.admin.assignments.quiz-answers', $sub) }}" class="inline-flex items-center text-xs font-bold text-emerald-600 hover:text-emerald-700">
+                                                <a href="{{ route('backend.dosen.assignments.quiz-answers', $sub) }}" class="inline-flex items-center text-xs font-bold text-emerald-600 hover:text-emerald-700">
                                                     <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
@@ -172,7 +172,7 @@
                             <td class="px-8 py-5 text-right">
                                 @if($sub)
                                     <button 
-                                        @click="gradingModal = true; activeStudent = '{{ $student->name }}'; activeSubmissionId = '{{ $sub->id }}'; activeScore = '{{ $sub->score ?? '' }}'; activeFeedback = '{{ $sub->feedback ?? '' }}'; activeAction = '{{ route('backend.admin.assignments.grade', $sub) }}'"
+                                        @click="gradingModal = true; activeStudent = '{{ $student->name }}'; activeSubmissionId = '{{ $sub->id }}'; activeScore = '{{ $sub->score ?? '' }}'; activeFeedback = '{{ $sub->feedback ?? '' }}'; activeAction = '{{ route('backend.dosen.assignments.grade', $sub) }}'"
                                         class="inline-flex items-center px-4 py-2 {{ $sub->score !== null ? 'bg-slate-100 hover:bg-slate-200 text-slate-600' : 'bg-primary hover:bg-primary-dark text-white shadow-md shadow-primary/10' }} font-bold rounded-xl text-xs transition-colors">
                                         <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />

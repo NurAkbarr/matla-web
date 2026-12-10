@@ -11,7 +11,7 @@
             <p class="text-slate-500 font-medium mt-1">Kelola publikasi tugas, referensi, lampiran, dan berikan penilaian langsung.</p>
         </div>
         <div>
-            <a href="{{ route('backend.admin.assignments.create') }}" class="inline-flex items-center px-6 py-3.5 bg-primary hover:bg-primary-dark text-white rounded-2xl font-bold transition-all shadow-lg shadow-primary/20">
+            <a href="{{ route('backend.dosen.assignments.create') }}" class="inline-flex items-center px-6 py-3.5 bg-primary hover:bg-primary-dark text-white rounded-2xl font-bold transition-all shadow-lg shadow-primary/20">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
                 </svg>
@@ -104,18 +104,18 @@
                                 </td>
                                 <td class="px-8 py-5 text-right">
                                     <div class="flex items-center justify-end space-x-2">
-                                        <a href="{{ route('backend.admin.assignments.show', $assignment) }}" class="inline-flex items-center px-4 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold rounded-xl text-xs transition-colors">
+                                        <a href="{{ route('backend.dosen.assignments.show', $assignment) }}" class="inline-flex items-center px-4 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold rounded-xl text-xs transition-colors">
                                             <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                                             </svg>
                                             Nilai & Detail
                                         </a>
-                                        <a href="{{ route('backend.admin.assignments.edit', $assignment) }}" class="p-2 text-blue-500 hover:bg-blue-50 rounded-xl transition-colors" title="Edit Tugas">
+                                        <a href="{{ route('backend.dosen.assignments.edit', $assignment) }}" class="p-2 text-blue-500 hover:bg-blue-50 rounded-xl transition-colors" title="Edit Tugas">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                             </svg>
                                         </a>
-                                        <form action="{{ route('backend.admin.assignments.destroy', $assignment) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus tugas ini beserta seluruh jawaban mahasiswa?');" class="inline-block">
+                                        <form action="{{ route('backend.dosen.assignments.destroy', $assignment) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus tugas ini beserta seluruh jawaban mahasiswa?');" class="inline-block">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="p-2 text-rose-500 hover:bg-rose-50 rounded-xl transition-colors">

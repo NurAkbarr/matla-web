@@ -130,7 +130,7 @@ class AssignmentController extends Controller
             }
         }
  
-        return redirect()->route('backend.admin.assignments.index')
+        return redirect()->route('backend.dosen.assignments.index')
             ->with('success', 'Tugas berhasil dipublikasikan ke kelompok kelas!');
     }
  
@@ -260,7 +260,7 @@ class AssignmentController extends Controller
             $assignment->questions()->delete();
         }
  
-        return redirect()->route('backend.admin.assignments.index')
+        return redirect()->route('backend.dosen.assignments.index')
             ->with('success', 'Tugas berhasil diperbarui!');
     }
  
@@ -325,7 +325,7 @@ class AssignmentController extends Controller
  
         $assignment->delete();
  
-        return redirect()->route('backend.admin.assignments.index')
+        return redirect()->route('backend.dosen.assignments.index')
             ->with('success', 'Tugas berhasil dihapus.');
     }
 

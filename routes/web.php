@@ -300,14 +300,6 @@ Route::middleware(['auth', 'role:mahasiswa'])->prefix('mahasiswa')->name('mahasi
 // Backend Routes
 Route::prefix('backend')->name('backend.')->middleware('auth')->group(function () {
     
-    // Tugas MHS (Shared Admin & Dosen)
-    Route::middleware(['role:super_admin,admin,dosen'])->group(function() {
-        Route::resource('/admin/assignments', \App\Http\Controllers\Backend\AssignmentController::class, [
-            'names' => 'admin.assignments',
-        ]);
-        Route::post('/admin/submissions/{submission}/grade', [\App\Http\Controllers\Backend\AssignmentController::class, 'grade'])->name('admin.assignments.grade');
-    });
- 
     // Admin & Super Admin Area
     Route::middleware(['role:super_admin,admin'])->group(function () {
         Route::get('/admin/dashboard', [DashboardController::class, 'admin'])->name('admin.dashboard');
@@ -352,9 +344,6 @@ Route::prefix('backend')->name('backend.')->middleware('auth')->group(function (
         // Akademik Management
         Route::get('/admin/mahasiswa', [DashboardController::class, 'mahasiswaAktif'])->name('admin.mahasiswa');
         Route::get('/admin/dosen', [DashboardController::class, 'dataDosen'])->name('admin.dosen');
-        Route::resource('/admin/jadwal', \App\Http\Controllers\Backend\JadwalController::class, [
-            'names' => 'admin.jadwal',
-        ]);
         Route::get('/admin/mata-kuliah', [\App\Http\Controllers\Backend\MataKuliahController::class, 'index'])->name('admin.mata-kuliah.index');
         Route::get('/admin/mata-kuliah/export-excel', [\App\Http\Controllers\Backend\MataKuliahController::class, 'exportExcel'])->name('admin.mata-kuliah.export-excel');
         Route::get('/admin/mata-kuliah/create', [\App\Http\Controllers\Backend\MataKuliahController::class, 'create'])->name('admin.mata-kuliah.create');
@@ -367,17 +356,6 @@ Route::prefix('backend')->name('backend.')->middleware('auth')->group(function (
         Route::get('/api/mata-kuliah-by-prodi', function(Request $request) {
             return \App\Models\MataKuliah::where('program_studi_id', $request->prodi_id)->get();
         })->name('api.mata-kuliah.by-prodi');
-
-        Route::get('/admin/jadwal/{jadwal}/participants', [\App\Http\Controllers\Backend\JadwalController::class, 'participants'])->name('admin.jadwal.participants');
-        Route::post('/admin/jadwal/{jadwal}/participants', [\App\Http\Controllers\Backend\JadwalController::class, 'addParticipant'])->name('admin.jadwal.participants.add');
-        Route::delete('/admin/jadwal/{jadwal}/participants/{user}', [\App\Http\Controllers\Backend\JadwalController::class, 'removeParticipant'])->name('admin.jadwal.participants.remove');
-
-        // Pertemuan / Silabus Management
-        Route::resource('/admin/jadwal/{jadwal}/pertemuan', \App\Http\Controllers\Backend\AdminPertemuanController::class, [
-            'names' => 'admin.jadwal.pertemuan',
-        ]);
-        // Nilai Management (Admin)
-        Route::post('/admin/jadwal/{jadwal}/unlock', [\App\Http\Controllers\Backend\NilaiController::class, 'unlock'])->name('admin.jadwal.unlock');
 
         // Kelompok Kelas Management
         Route::get('/admin/kelompok-kelas', [ClassGroupController::class, 'index'])->name('admin.kelompok-kelas.index');
@@ -483,6 +461,13 @@ Route::prefix('backend')->name('backend.')->middleware('auth')->group(function (
     Route::middleware(['role:dosen'])->group(function () {
         Route::get('/dosen/dashboard', [DashboardController::class, 'dosen'])->name('dosen.dashboard');
         Route::get('/dosen/jadwal', [DashboardController::class, 'jadwalDosen'])->name('dosen.jadwal');
+
+        // Tugas Mahasiswa (khusus Dosen)
+        Route::resource('/dosen/assignments', \App\Http\Controllers\Backend\AssignmentController::class, [
+            'names' => 'dosen.assignments',
+        ]);
+        Route::post('/dosen/submissions/{submission}/grade', [\App\Http\Controllers\Backend\AssignmentController::class, 'grade'])->name('dosen.assignments.grade');
+        Route::get('/dosen/submissions/{submission}/quiz-answers', [\App\Http\Controllers\Backend\AssignmentController::class, 'quizAnswers'])->name('dosen.assignments.quiz-answers');
 
         // Absen Mengajar
         Route::get('/dosen/presensi', [\App\Http\Controllers\Backend\PresensiDosenController::class, 'index'])->name('dosen.presensi.index');
