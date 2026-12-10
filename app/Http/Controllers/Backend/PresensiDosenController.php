@@ -10,7 +10,6 @@ use App\Models\User;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
-use App\Exports\RekapHonorExport;
 use Maatwebsite\Excel\Facades\Excel;
 
 class PresensiDosenController extends Controller
@@ -145,57 +144,5 @@ class PresensiDosenController extends Controller
         $presensi->delete();
 
         return back()->with('success', 'Baris absensi berhasil dihapus!');
-    }
-
-    public function adminIndex(Request $request)
-    {
-        $bulan = $request->get('bulan', date('Y-m'));
-        $honorPerPertemuan = Setting::get_value('honor_per_pertemuan', 75000);
-
-        $dosens = User::where('role', 'dosen')
-            ->with(['presensiDosens' => function($q) use ($bulan) {
-                $q->where('bulan', $bulan)
-                  ->orderBy('semester', 'asc')
-                  ->orderBy('angkatan', 'asc');
-            }])
-            ->get();
-
-        $grandTotalSeluruhHonor = 0;
-
-        foreach ($dosens as $dosen) {
-            $totalHadirDosen = 0;
-            $jadwals = Jadwal::where('dosen_id', $dosen->id)->get();
-
-            foreach ($dosen->presensiDosens as $p) {
-                // Selalu update angkatan secara real-time dari Jadwal
-                $matchingJadwal = $jadwals->where('mata_kuliah', $p->mata_kuliah)->where('semester', $p->semester)->first();
-                if ($matchingJadwal && $matchingJadwal->angkatan != $p->angkatan) {
-                    $p->angkatan = $matchingJadwal->angkatan;
-                    $p->save(); // Sinkronkan ke database agar konsisten
-                }
-
-                $p->totalHadirBaris = 0;
-                if ($p->pekan_1 == 'Hadir') $p->totalHadirBaris++;
-                if ($p->pekan_2 == 'Hadir') $p->totalHadirBaris++;
-                if ($p->pekan_3 == 'Hadir') $p->totalHadirBaris++;
-                if ($p->pekan_4 == 'Hadir') $p->totalHadirBaris++;
-
-                $p->totalHonorBaris = $p->totalHadirBaris * $honorPerPertemuan;
-                $totalHadirDosen += $p->totalHadirBaris;
-            }
-            $dosen->total_honor = $totalHadirDosen * $honorPerPertemuan;
-            $grandTotalSeluruhHonor += $dosen->total_honor;
-        }
-
-        return view('backend.admin.presensi.rekap', compact('dosens', 'bulan', 'honorPerPertemuan', 'grandTotalSeluruhHonor'));
-    }
-
-    public function exportExcel(Request $request)
-    {
-        $bulan = $request->get('bulan', date('Y-m'));
-        $bulanLabel = Carbon::parse($bulan . '-01')->format('Y-m');
-        $filename = 'Rekap_Honor_Dosen_' . $bulanLabel . '.xlsx';
-
-        return Excel::download(new RekapHonorExport($bulan), $filename);
     }
 }
