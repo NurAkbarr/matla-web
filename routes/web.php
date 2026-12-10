@@ -334,10 +334,6 @@ Route::prefix('backend')->name('backend.')->middleware('auth')->group(function (
         Route::put('/admin/users/{user}', [\App\Http\Controllers\Backend\UserController::class, 'update'])->name('admin.users.update');
         Route::delete('/admin/users/{user}', [\App\Http\Controllers\Backend\UserController::class, 'destroy'])->name('admin.users.destroy');
 
-        // Kotak Pesan (Inbox)
-        Route::get('/admin/messages', [\App\Http\Controllers\Backend\ContactMessageController::class, 'index'])->name('admin.messages.index');
-        Route::post('/admin/messages/{message}/reply', [\App\Http\Controllers\Backend\ContactMessageController::class, 'reply'])->name('admin.messages.reply');
-
         // KHS Management
         Route::get('/admin/khs', [\App\Http\Controllers\Backend\Admin\KhsController::class, 'index'])->name('admin.khs.index');
         Route::get('/admin/khs/{prodi}', [\App\Http\Controllers\Backend\Admin\KhsController::class, 'showProdi'])->name('admin.khs.prodi');
@@ -347,8 +343,6 @@ Route::prefix('backend')->name('backend.')->middleware('auth')->group(function (
         Route::get('/admin/khs/download/{khs}', [\App\Http\Controllers\Backend\Admin\KhsController::class, 'preview'])->name('admin.khs.download');
         Route::get('/admin/khs/file/{khs}', [\App\Http\Controllers\Backend\Admin\KhsController::class, 'file'])->name('admin.khs.file');
         Route::delete('/admin/khs/{khs}', [\App\Http\Controllers\Backend\Admin\KhsController::class, 'destroy'])->name('admin.khs.destroy');
-        Route::patch('/admin/messages/{message}/read', [\App\Http\Controllers\Backend\ContactMessageController::class, 'markAsRead'])->name('admin.messages.read');
-        Route::delete('/admin/messages/{message}', [\App\Http\Controllers\Backend\ContactMessageController::class, 'destroy'])->name('admin.messages.destroy');
 
         // Manajemen Informasi Instagram
         Route::resource('/admin/instagram-posts', \App\Http\Controllers\Backend\InstagramPostController::class, [

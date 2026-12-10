@@ -5,7 +5,7 @@
 
 @section('content')
 @php
-    $totalAntrean = $pendaftarBaru + $cutiPending + $pesanBelumDibaca;
+    $totalAntrean = $pendaftarBaru + $cutiPending;
     $tanggalHariIni = \Carbon\Carbon::now()->locale('id')->translatedFormat('l, d F Y');
 @endphp
 
@@ -228,14 +228,6 @@
                         <span class="text-sm font-medium text-[var(--text-body)]">Pengajuan cuti mahasiswa</span>
                         <span class="px-2.5 py-0.5 rounded-md text-xs font-bold tabular-nums {{ $cutiPending > 0 ? 'bg-[#FFF8E6] text-[#8A5A00] border border-[#F0D38A] dark:bg-[#2A2008] dark:text-[#FED066] dark:border-[#6B4A08]' : 'bg-[var(--bg-page)] text-[#52635B] dark:text-[#9AB3A6]' }}">
                             {{ $cutiPending }}
-                        </span>
-                    </a>
-
-                    <a href="{{ route('backend.admin.messages.index') }}"
-                       class="flex items-center justify-between gap-3 min-h-[52px] px-5 py-3 hover:bg-[var(--primary-50)]/60 dark:hover:bg-[var(--primary-50)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--primary-500)]">
-                        <span class="text-sm font-medium text-[var(--text-body)]">Pesan kotak masuk baru</span>
-                        <span class="px-2.5 py-0.5 rounded-md text-xs font-bold tabular-nums {{ $pesanBelumDibaca > 0 ? 'bg-[#FFF8E6] text-[#8A5A00] border border-[#F0D38A] dark:bg-[#2A2008] dark:text-[#FED066] dark:border-[#6B4A08]' : 'bg-[var(--bg-page)] text-[#52635B] dark:text-[#9AB3A6]' }}">
-                            {{ $pesanBelumDibaca }}
                         </span>
                     </a>
                 </div>
