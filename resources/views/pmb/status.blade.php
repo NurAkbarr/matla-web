@@ -90,21 +90,43 @@
             @endif
 
             @elseif($registration->status == 'accepted')
-            <div class="relative">
-                <!-- Confetti animation background could be added here, but static looks clean too -->
-                <div class="w-28 h-28 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-6 shadow-[0_0_40px_rgba(52,211,153,0.4)]">
-                    <svg class="w-14 h-14 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                </div>
-                <div class="absolute -top-4 -right-4 w-8 h-8 bg-yellow-400 rounded-full animate-bounce"></div>
-                <div class="absolute top-10 -left-6 w-5 h-5 bg-blue-400 rounded-full animate-pulse"></div>
+            @php
+                $waGroup = \App\Http\Controllers\PmbRegistrationController::resolveWaGroup($registration);
+            @endphp
+            <div class="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-5">
+                <svg class="w-10 h-10 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8" d="M5 13l4 4L19 7"></path></svg>
             </div>
 
-            <h2 class="text-3xl font-black text-gray-900 mb-2">SELAMAT ANDA LULUS!</h2>
-            <p class="text-gray-500 font-medium mb-8">Alhamdulillah, Anda telah resmi diterima sebagai Mahasiswa Baru Matla Islamic Academy.</p>
+            <h2 class="text-2xl sm:text-3xl font-black text-gray-900 mb-2">Selamat, Anda Diterima!</h2>
+            <p class="text-gray-600 font-medium mb-6">Alhamdulillah, pendaftaran Anda di <strong>Matla Islamic Academy</strong> telah diverifikasi dan dinyatakan <strong>DITERIMA</strong>.</p>
 
-            <a href="{{ route('pmb.loa', $registration->registration_code) }}" target="_blank" class="w-full md:w-auto inline-flex items-center justify-center px-8 py-4 bg-primary hover:bg-primary-dark text-white font-bold rounded-2xl shadow-xl shadow-primary/20 transition-all text-lg mb-4">
-                <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                Cetak Surat Kelulusan (LoA)
+            <div class="text-left bg-gray-50 border border-gray-200 rounded-2xl p-5 sm:p-6 mb-6 space-y-2.5 text-sm text-gray-800">
+                <p>Assalamu'alaikum warahmatullahi wabarakatuh,</p>
+                <p>Dengan ini kami sampaikan bahwa calon mahasiswa berikut dinyatakan diterima:</p>
+                <div class="bg-white border border-gray-200 rounded-xl p-4 my-3 space-y-1.5 text-xs sm:text-sm">
+                    <div class="flex flex-wrap justify-between gap-2">
+                        <span class="text-gray-500 font-semibold">Nomor Registrasi</span>
+                        <span class="font-mono font-black text-primary">{{ $registration->registration_code }}</span>
+                    </div>
+                    <div class="flex flex-wrap justify-between gap-2">
+                        <span class="text-gray-500 font-semibold">Nama Lengkap</span>
+                        <span class="font-bold text-gray-900">{{ $registration->full_name }}</span>
+                    </div>
+                    <div class="flex flex-wrap justify-between gap-2">
+                        <span class="text-gray-500 font-semibold">Program Studi</span>
+                        <span class="font-bold text-gray-900">{{ $registration->study_program }}</span>
+                    </div>
+                </div>
+                <p class="text-gray-600 leading-relaxed">Informasi teknis perkuliahan dan jadwal kelas disampaikan melalui grup WhatsApp resmi program studi.</p>
+                <p class="pt-2 text-gray-700">
+                    Hormat kami,<br>
+                    <strong>Admin PMB Matla</strong><br>
+                    <span class="text-xs text-gray-500">Matla Islamic Academy</span>
+                </p>
+            </div>
+
+            <a href="{{ $waGroup['url'] }}" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto inline-flex items-center justify-center min-h-[48px] px-7 py-3.5 bg-[#128C4A] hover:bg-[#0F763E] text-white font-bold rounded-xl shadow-sm transition-colors text-sm mb-2">
+                Masuk {{ $waGroup['label'] }}
             </a>
             @endif
 

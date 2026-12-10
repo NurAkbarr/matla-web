@@ -1,7 +1,7 @@
 <x-mail::message>
 # Notifikasi Pendaftaran Baru
 
-Alhamdulillah, ada pendaftar baru di sistem PMB Matla University.
+Alhamdulillah, ada pendaftar baru di sistem PMB Matla Islamic Academy.
 
 **Detail Pendaftar:**
 - **Nama:** {{ $registration->full_name }}
@@ -14,5 +14,5 @@ Lihat Detail Pendaftaran
 </x-mail::button>
 
 Barakallahu fiikum,<br>
-Sistem PMB {{ config('app.name') }}
+Admin PMB Matla
 </x-mail::message>

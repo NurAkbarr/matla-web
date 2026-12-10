@@ -79,17 +79,20 @@ class AdminPmbController extends Controller
             'admin_notes' => 'nullable|string'
         ]);
 
+        $previousStatus = $registration->status;
+
         $registration->update([
             'status' => $request->status,
             'admin_notes' => $request->admin_notes
         ]);
 
         $message = 'Status pendaftar berhasil diperbarui.';
+        $initialPassword = null;
 
         // Otomatis generate akun mahasiswa jika diterima
         if ($request->status === 'accepted') {
             $userExists = User::where('email', $registration->email)->exists();
-            
+
             if (!$userExists) {
                 try {
                     $initialPassword = \Illuminate\Support\Str::password(12, true, true, false, false);
@@ -107,6 +110,23 @@ class AdminPmbController extends Controller
                     $message = "Status berhasil diperbarui & Akun Mahasiswa otomatis dibuat (Password acak awal: {$initialPassword})";
                 } catch (\Exception $e) {
                     return redirect()->back()->with('error', 'Status diperbarui, tapi gagal membuat akun mahasiswa otomatis: ' . $e->getMessage());
+                }
+            }
+
+            // Kirim email pemberitahuan teks biasa saat pendaftar baru disetujui (accepted)
+            if ($previousStatus !== 'accepted' && !empty($registration->email)) {
+                try {
+                    $waGroup = \App\Http\Controllers\PmbRegistrationController::resolveWaGroup($registration);
+
+                    \Illuminate\Support\Facades\Mail::to($registration->email)->send(
+                        new \App\Mail\PmbAcceptedMail($registration, $initialPassword, $waGroup['label'], $waGroup['url'])
+                    );
+                    $message .= ' Email pemberitahuan penerimaan juga telah dikirim ke pendaftar.';
+                } catch (\Throwable $e) {
+                    \Illuminate\Support\Facades\Log::error('Gagal mengirim email penerimaan PMB: ' . $e->getMessage(), [
+                        'registration_code' => $registration->registration_code,
+                    ]);
+                    $message .= ' (Catatan: email pemberitahuan gagal terkirim, cek Error Log.)';
                 }
             }
         }

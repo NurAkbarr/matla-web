@@ -31,8 +31,12 @@ class PmbStatusController extends Controller
         
         // Pass a flag to indicate search is complete along with the data
         session(['pmb_whatsapp_number' => $request->whatsapp_number]);
-        
-        return view('pmb.status', compact('registration'));
+
+        $waGroup = PmbRegistrationController::resolveWaGroup($registration);
+        $waGroupUrl = $waGroup['url'];
+        $waGroupLabel = $waGroup['label'];
+
+        return view('pmb.status', compact('registration', 'waGroupUrl', 'waGroupLabel'));
     }
 
     public function printLoa($registration_code)

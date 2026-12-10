@@ -1,166 +1,141 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Letter of Acceptance - {{ $registration->registration_code }}</title>
+    <title>Pemberitahuan Penerimaan PMB - {{ $registration->registration_code }}</title>
     <style>
-        @page { margin: 0; }
+        @page { margin: 2cm; }
         body {
             font-family: 'Helvetica', sans-serif;
-            color: #1a1a1a;
-            line-height: 1.6;
+            color: #14231B;
+            line-height: 1.55;
             margin: 0;
             padding: 0;
-            background-color: #ffffff;
-        }
-        .paper {
-            padding: 2.5cm;
-            position: relative;
+            font-size: 12.5px;
         }
         .header {
-            border-bottom: 3px double #000;
-            padding-bottom: 15px;
-            margin-bottom: 30px;
+            border-bottom: 2px solid #006837;
+            padding-bottom: 12px;
+            margin-bottom: 24px;
             overflow: hidden;
         }
-        .logo-box { float: left; width: 100px; }
-        .logo { width: 80px; height: auto; }
-        .header-text { float: left; width: 500px; padding-left: 20px; }
-        .university-name {
-            font-size: 24px;
+        .logo-box { float: left; width: 64px; }
+        .logo { width: 54px; height: auto; }
+        .header-text { float: left; padding-left: 14px; }
+        .institution-name {
+            font-size: 19px;
             font-weight: bold;
-            color: #065f46;
+            color: #006837;
             margin: 0;
             text-transform: uppercase;
         }
-        .header-subtitle { font-size: 11px; font-weight: bold; margin: 5px 0; text-transform: uppercase; color: #444; }
-        .header-contact { font-size: 10px; color: #666; }
-
-        .document-title-box { text-align: center; margin-bottom: 40px; }
-        .document-title {
-            font-size: 20px;
-            font-weight: bold;
-            text-decoration: underline;
-            margin: 0;
-        }
-        .document-subtitle { font-size: 12px; font-weight: bold; color: #666; margin-top: 5px; }
-        .document-number { font-size: 11px; margin-top: 5px; }
-
-        .content { font-size: 13px; text-align: justify; }
+        .header-subtitle { font-size: 11px; font-weight: bold; margin: 3px 0 0 0; color: #3C4A43; }
+        .header-contact { font-size: 10px; color: #52635B; margin: 2px 0 0 0; }
+        .title-box { text-align: center; margin-bottom: 22px; }
+        .title { font-size: 16px; font-weight: bold; margin: 0; text-transform: uppercase; }
+        .subtitle { font-size: 11px; color: #52635B; margin-top: 4px; }
         .data-table {
-            width: 90%;
-            margin: 20px auto;
-            background-color: #f9fafb;
-            border: 1px solid #e5e7eb;
-            padding: 15px;
-            border-radius: 8px;
+            width: 100%;
+            margin: 16px 0;
+            background-color: #F4F8F6;
+            border: 1px solid #DCE7E1;
+            padding: 12px 14px;
         }
-        .data-table td { padding: 5px; vertical-align: top; }
-        .label { font-weight: bold; color: #4b5563; width: 150px; }
-        .value { font-weight: bold; }
-        .highlight { color: #065f46; font-size: 16px; }
-
+        .data-table td { padding: 4px 6px; vertical-align: top; }
+        .label { font-weight: bold; color: #52635B; width: 155px; }
+        .value { font-weight: bold; color: #14231B; }
+        .highlight { color: #006837; font-size: 14px; }
         .prodi-box {
-            background-color: #ecfdf5;
-            border: 1px solid #10b981;
-            padding: 12px;
+            background-color: #EEF7F2;
+            border: 1px solid #006837;
+            padding: 10px 14px;
             text-align: center;
             font-weight: bold;
-            font-size: 15px;
-            margin: 20px 0;
+            font-size: 13.5px;
+            margin: 16px 0;
             text-transform: uppercase;
-            color: #064e3b;
+            color: #004D28;
         }
-
-        .signature-box { margin-top: 50px; float: right; width: 250px; text-align: left; }
-        .signature-date { font-size: 12px; margin-bottom: 5px; }
-        .signature-title { font-size: 13px; font-weight: bold; margin-bottom: 60px; }
-        .signature-name { font-size: 13px; font-weight: bold; text-decoration: underline; text-transform: uppercase; }
-        .signature-nip { font-size: 11px; color: #666; }
-
+        .signature-box { margin-top: 32px; float: right; width: 220px; text-align: left; }
+        .signature-date { font-size: 11.5px; margin: 0 0 4px 0; color: #52635B; }
+        .signature-title { font-size: 12px; margin: 0 0 28px 0; }
+        .signature-name { font-size: 13px; font-weight: bold; margin: 0; color: #14231B; }
+        .signature-org { font-size: 11px; color: #52635B; margin: 2px 0 0 0; }
         .footer {
-            position: absolute;
-            bottom: 30px;
-            left: 2.5cm;
-            right: 2.5cm;
-            border-top: 1px solid #eee;
-            padding-top: 10px;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            border-top: 1px solid #E5E7EB;
+            padding-top: 8px;
             text-align: center;
-            font-size: 9px;
-            color: #999;
+            font-size: 9.5px;
+            color: #6B7280;
         }
         .clear { clear: both; }
     </style>
 </head>
 <body>
-    <div class="paper">
-        <div class="header">
-            <div class="logo-box">
-                <img src="{{ public_path('assets/logo-bulat.png') }}" class="logo">
-            </div>
-            <div class="header-text">
-                <h1 class="university-name">MATLA ISLAMIC UNIVERSITY</h1>
-                <p class="header-subtitle">Panitia Penerimaan Mahasiswa Baru</p>
-                <p class="header-contact">Jl. Raya Matla No. 12, Kota Bekasi, Jawa Barat. Website: www.matla.id</p>
-            </div>
-            <div class="clear"></div>
+    <div class="header">
+        <div class="logo-box">
+            <img src="{{ public_path('assets/logo-bulat.png') }}" class="logo" alt="Logo MATLA">
         </div>
-
-        <div class="document-title-box">
-            <h2 class="document-title">SURAT KETERANGAN LULUS</h2>
-            <p class="document-subtitle">Letter of Acceptance (LoA)</p>
-            <p class="document-number">No: {{ date('Y') }}/PMB-MATLA/SKL/{{ str_pad($registration->id, 4, '0', STR_PAD_LEFT) }}</p>
-        </div>
-
-        <div class="content">
-            <p>Panitia Penerimaan Mahasiswa Baru MATLA Islamic University dengan ini menerangkan bahwa:</p>
-
-            <table class="data-table">
-                <tr>
-                    <td class="label">Nomor Registrasi</td>
-                    <td>:</td>
-                    <td class="value highlight">{{ $registration->registration_code }}</td>
-                </tr>
-                <tr>
-                    <td class="label">Nama Lengkap</td>
-                    <td>:</td>
-                    <td class="value" style="text-transform: uppercase;">{{ $registration->full_name }}</td>
-                </tr>
-                <tr>
-                    <td class="label">Tempat, Tanggal Lahir</td>
-                    <td>:</td>
-                    <td class="value">{{ $registration->birth_place }}, {{ \Carbon\Carbon::parse($registration->birth_date)->format('d F Y') }}</td>
-                </tr>
-                <tr>
-                    <td class="label">Email</td>
-                    <td>:</td>
-                    <td class="value">{{ $registration->email }}</td>
-                </tr>
-            </table>
-
-            <p>Berdasarkan hasil seleksi administrasi dan akademik, yang bersangkutan dinyatakan <strong>LULUS</strong> dan <strong>DITERIMA</strong> sebagai Mahasiswa Baru MATLA Islamic University pada:</p>
-
-            <div class="prodi-box">
-                PROGRAM STUDI: {{ $registration->study_program }}
-            </div>
-
-            <p>Mahasiswa diwajibkan melakukan Daftar Ulang sesuai dengan ketentuan yang berlaku. Informasi teknis mengenai perkuliahan akan disampaikan melalui email atau WhatsApp resmi kampus.</p>
-            
-            <p>Demikian surat keterangan ini disampaikan untuk dapat dipergunakan sebagaimana mestinya. Atas perhatian dan kerjasamanya, kami ucapkan Jazakumullah Khairan.</p>
-        </div>
-
-        <div class="signature-box">
-            <p class="signature-date">Bekasi, {{ date('d F Y') }}</p>
-            <p class="signature-title">Ketua PMB MATLA,</p>
-            <p class="signature-name">Ust. Syafiq Basalamah, M.A.</p>
-            <p class="signature-nip">NIP: 19800512 201001 1 003</p>
+        <div class="header-text">
+            <h1 class="institution-name">Matla Islamic Academy</h1>
+            <p class="header-subtitle">Penerimaan Mahasiswa Baru (PMB)</p>
+            <p class="header-contact">Website: https://matla.id</p>
         </div>
         <div class="clear"></div>
+    </div>
 
-        <div class="footer">
-            Surat ini diterbitkan secara elektronik oleh Sistem PMB MATLA University.<br>
-            Keaslian data dapat diverifikasi melalui kode registrasi di portal pmb.matla.id
-        </div>
+    <div class="title-box">
+        <h2 class="title">Pemberitahuan Penerimaan Mahasiswa Baru</h2>
+        <p class="subtitle">Nomor Registrasi: {{ $registration->registration_code }}</p>
+    </div>
+
+    <p>Assalamualaikum warahmatullahi wabarakatuh,</p>
+    <p>Alhamdulillah, kami informasikan bahwa pendaftar berikut ini telah diverifikasi dan dinyatakan <strong>DITERIMA</strong> sebagai Mahasiswa Baru Matla Islamic Academy:</p>
+
+    <table class="data-table">
+        <tr>
+            <td class="label">Nomor Registrasi</td>
+            <td>:</td>
+            <td class="value highlight">{{ $registration->registration_code }}</td>
+        </tr>
+        <tr>
+            <td class="label">Nama Lengkap</td>
+            <td>:</td>
+            <td class="value">{{ $registration->full_name }}</td>
+        </tr>
+        <tr>
+            <td class="label">Tempat, Tanggal Lahir</td>
+            <td>:</td>
+            <td class="value">{{ $registration->birth_place }}, {{ \Carbon\Carbon::parse($registration->birth_date)->translatedFormat('d F Y') }}</td>
+        </tr>
+        <tr>
+            <td class="label">Email</td>
+            <td>:</td>
+            <td class="value">{{ $registration->email }}</td>
+        </tr>
+    </table>
+
+    <div class="prodi-box">
+        Program Studi: {{ $registration->study_program }}
+    </div>
+
+    <p>Informasi teknis mengenai perkuliahan dan jadwal kelas disampaikan melalui grup WhatsApp resmi program studi serta email terdaftar Anda. Jazakumullahu khairan atas perhatian dan kerjasamanya.</p>
+    <p>Wassalamualaikum warahmatullahi wabarakatuh.</p>
+
+    <div class="signature-box">
+        <p class="signature-date">{{ now()->translatedFormat('d F Y') }}</p>
+        <p class="signature-title">Hormat kami,</p>
+        <p class="signature-name">Admin PMB Matla</p>
+        <p class="signature-org">Matla Islamic Academy</p>
+    </div>
+    <div class="clear"></div>
+
+    <div class="footer">
+        Dokumen pemberitahuan elektronik resmi PMB Matla Islamic Academy (https://matla.id)
     </div>
 </body>
 </html>

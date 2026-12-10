@@ -234,6 +234,27 @@ class PmbRegistrationController extends Controller
     public const DEFAULT_WA_GROUP_PAI = 'https://chat.whatsapp.com/Ilq8HDxy6sM8yQFBvuxk0Q?s=cl&p=a&iam=2';
     public const DEFAULT_WA_GROUP_IDAD = 'https://chat.whatsapp.com/HLs23aLXrXo5mBNSpvbovy?s=cl&p=a&iam=2';
 
+    /**
+     * Resolve official WhatsApp group URL and label for a PMB registration.
+     *
+     * @return array{url: string, label: string}
+     */
+    public static function resolveWaGroup(PmbRegistration $registration): array
+    {
+        $cleanProgram = str_replace("'", '', strtolower($registration->study_program ?? ''));
+        $isIdad = ($registration->registration_type === 'idad') || str_contains($cleanProgram, 'idad');
+
+        $url = $isIdad
+            ? (\App\Models\Setting::get_value('pmb_wa_group_idad', self::DEFAULT_WA_GROUP_IDAD) ?: self::DEFAULT_WA_GROUP_IDAD)
+            : (\App\Models\Setting::get_value('pmb_wa_group_pai', self::DEFAULT_WA_GROUP_PAI) ?: self::DEFAULT_WA_GROUP_PAI);
+
+        $label = $isIdad
+            ? 'Grup Idad Lughowi - Semester 1 - Angkatan 5'
+            : 'Grup PAI - Semester 1 - Angkatan 5';
+
+        return ['url' => $url, 'label' => $label];
+    }
+
     public function success($registration_code)
     {
         // Enforce session check to prevent enumeration
@@ -243,16 +264,9 @@ class PmbRegistrationController extends Controller
 
         $registration = PmbRegistration::where('registration_code', $registration_code)->firstOrFail();
 
-        $cleanProgram = str_replace("'", '', strtolower($registration->study_program ?? ''));
-        $isIdad = ($registration->registration_type === 'idad') || str_contains($cleanProgram, 'idad');
-
-        $waGroupUrl = $isIdad
-            ? (\App\Models\Setting::get_value('pmb_wa_group_idad', self::DEFAULT_WA_GROUP_IDAD) ?: self::DEFAULT_WA_GROUP_IDAD)
-            : (\App\Models\Setting::get_value('pmb_wa_group_pai', self::DEFAULT_WA_GROUP_PAI) ?: self::DEFAULT_WA_GROUP_PAI);
-
-        $waGroupLabel = $isIdad
-            ? 'Grup Idad Lughowi - Semester 1 - Angkatan 5'
-            : 'Grup PAI - Semester 1 - Angkatan 5';
+        $waGroup = self::resolveWaGroup($registration);
+        $waGroupUrl = $waGroup['url'];
+        $waGroupLabel = $waGroup['label'];
 
         return view('pmb.success', compact('registration', 'waGroupUrl', 'waGroupLabel'));
     }
