@@ -404,45 +404,58 @@ class TagihanController extends Controller
 
         $mahasiswas = $query->get();
         $count = 0;
-        $skipped = 0;
+        $skippedDuplicate = 0;
+        $skippedAlreadyPaid = 0;
+        $createdPairs = [];
         $shouldSendEmail = $request->boolean('send_email');
         $emailSentCount = 0;
         $emailLastError = null;
         $isLogDriver = config('mail.default') === 'log';
 
+        // Fase 1: Simpan seluruh tagihan ke database terlebih dahulu agar tidak pernah terpotong timeout SMTP
         foreach ($mahasiswas as $mhs) {
-            // Anti-double billing validation: periksa apakah mahasiswa sudah memiliki tagihan pada jenis/periode yang sama
+            // Anti-double billing validation: periksa apakah mahasiswa sudah memiliki tagihan pada jenis/periode & tahun yang sama
             $duplicate = Tagihan::findDuplicate($mhs->id, $request->nama_tagihan, $jatuhTempo);
-
-            $alreadyPaid = false;
-            if (!$duplicate && $isSpp && $targetMonthNum) {
-                $alreadyPaid = Tagihan::hasVerifiedPaymentForMonth($mhs->id, $targetMonthNum, $targetYearNum);
+            if ($duplicate) {
+                $skippedDuplicate++;
+                continue;
             }
 
-            if (!$duplicate && !$alreadyPaid) {
-                // Untuk tagihan SPP, otomatis gunakan nominal_spp masing-masing mahasiswa (fallback Rp 300.000)
-                if ($isSpp) {
-                    $nominal = ($mhs->nominal_spp !== null && (float)$mhs->nominal_spp > 0)
-                        ? (float)$mhs->nominal_spp
-                        : 300000;
-                } else {
-                    $nominal = (float)$request->nominal_total;
-                }
+            if ($isSpp && $targetMonthNum && Tagihan::hasVerifiedPaymentForMonth($mhs->id, $targetMonthNum, $targetYearNum)) {
+                $skippedAlreadyPaid++;
+                continue;
+            }
 
-                $tagihan = Tagihan::create([
-                    'user_id' => $mhs->id,
-                    'nama_tagihan' => $request->nama_tagihan,
-                    'nominal_total' => $nominal,
-                    'sisa_tagihan' => $nominal,
-                    'status' => 'belum lunas',
-                    'jatuh_tempo' => $jatuhTempo,
-                    'keterangan' => $keteranganTagihan,
-                    'jenis_tagihan' => $request->jenis_tagihan ?? 'lunas',
-                ]);
-                $count++;
+            // Untuk tagihan SPP, otomatis gunakan nominal_spp masing-masing mahasiswa (fallback Rp 300.000)
+            if ($isSpp) {
+                $nominal = ($mhs->nominal_spp !== null && (float)$mhs->nominal_spp > 0)
+                    ? (float)$mhs->nominal_spp
+                    : 300000;
+            } else {
+                $nominal = (float)$request->nominal_total;
+            }
 
-                // Kirim notifikasi email reminder secara langsung jika dicentang dan email mahasiswa valid
-                if ($shouldSendEmail && !empty($mhs->email) && filter_var($mhs->email, FILTER_VALIDATE_EMAIL)) {
+            $tagihan = Tagihan::create([
+                'user_id' => $mhs->id,
+                'nama_tagihan' => $request->nama_tagihan,
+                'nominal_total' => $nominal,
+                'sisa_tagihan' => $nominal,
+                'status' => 'belum lunas',
+                'jatuh_tempo' => $jatuhTempo,
+                'keterangan' => $keteranganTagihan,
+                'jenis_tagihan' => $request->jenis_tagihan ?? 'lunas',
+            ]);
+            $count++;
+            $createdPairs[] = ['tagihan' => $tagihan, 'mhs' => $mhs];
+        }
+
+        // Fase 2: Kirim email reminder setelah seluruh tagihan tersimpan aman di database
+        if ($shouldSendEmail && !empty($createdPairs)) {
+            @set_time_limit(300);
+            foreach ($createdPairs as $pair) {
+                $mhs = $pair['mhs'];
+                $tagihan = $pair['tagihan'];
+                if (!empty($mhs->email) && filter_var($mhs->email, FILTER_VALIDATE_EMAIL)) {
                     try {
                         Mail::to($mhs->email)->send(new TagihanReminderMail($tagihan, $mhs));
                         $emailSentCount++;
@@ -451,17 +464,25 @@ class TagihanController extends Controller
                         Log::warning("Gagal mengirim email reminder tagihan massal ke {$mhs->email}: " . $e->getMessage());
                     }
                 }
-            } else {
-                $skipped++;
             }
         }
 
+        $skipped = $skippedDuplicate + $skippedAlreadyPaid;
+        $skipDetails = [];
+        if ($skippedDuplicate > 0) {
+            $skipDetails[] = "{$skippedDuplicate} sudah memiliki tagihan periode ini";
+        }
+        if ($skippedAlreadyPaid > 0) {
+            $skipDetails[] = "{$skippedAlreadyPaid} sudah memiliki pembayaran terverifikasi bulan ini";
+        }
+        $skipDetailText = !empty($skipDetails) ? ' (' . implode(', ', $skipDetails) . ')' : '';
+
         if ($count > 0 && $skipped > 0) {
-            $msg = "Berhasil membuat tagihan massal '{$request->nama_tagihan}' untuk {$count} mahasiswa. ({$skipped} mahasiswa dilewati karena sudah memiliki tagihan pada periode/bulan tersebut).";
+            $msg = "Berhasil membuat tagihan massal '{$request->nama_tagihan}' untuk {$count} mahasiswa. {$skipped} mahasiswa dilewati{$skipDetailText}.";
         } elseif ($count > 0) {
             $msg = "Berhasil membuat tagihan massal '{$request->nama_tagihan}' untuk {$count} mahasiswa.";
         } else {
-            $msg = "Tidak ada tagihan baru yang dibuat. Sebanyak {$skipped} mahasiswa dilewati karena tagihan untuk periode/bulan '{$request->nama_tagihan}' sudah pernah dibuat sebelumnya.";
+            $msg = "Tidak ada tagihan baru yang dibuat. Sebanyak {$skipped} mahasiswa dilewati{$skipDetailText}.";
         }
 
         if ($isSpp && $count > 0) {

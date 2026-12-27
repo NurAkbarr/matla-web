@@ -215,7 +215,7 @@ class Tagihan extends Model
     }
 
     /**
-     * Cek apakah mahasiswa sudah memiliki pembayaran terverifikasi untuk bulan tersebut
+     * Cek apakah mahasiswa sudah memiliki pembayaran terverifikasi untuk bulan & tahun tersebut
      */
     public static function hasVerifiedPaymentForMonth($userId, int $targetMonth, ?int $targetYear = null): bool
     {
@@ -223,17 +223,33 @@ class Tagihan extends Model
         $monthKey = sprintf('%04d-%02d', $year, $targetMonth);
         $monthMap = self::getMonthMap();
         $aliases = $monthMap[$targetMonth] ?? [];
+        // Hanya gunakan nama bulan penuh (>= 4 karakter, misal "desember"/"december") untuk pencarian teks bebas
+        // agar potongan 3 huruf seperti "des"/"mar"/"mei" tidak salah cocok dengan kata lain.
+        $fullAliases = array_values(array_filter($aliases, fn ($a) => strlen($a) >= 4));
 
         return Pembayaran::where('user_id', $userId)
             ->where('status', 'verified')
-            ->where(function ($q) use ($monthKey, $targetMonth, $aliases) {
+            ->where(function ($q) use ($monthKey, $targetMonth, $year, $aliases, $fullAliases) {
+                // 1. Format standar YYYY-MM (sudah menyertakan tahun secara eksplisit)
                 $q->whereJsonContains('bulan_alokasi', $monthKey)
-                  ->orWhereJsonContains('bulan_alokasi', $targetMonth)
-                  ->orWhereJsonContains('bulan_alokasi', (string)$targetMonth);
-                foreach ($aliases as $alias) {
-                    $q->orWhereJsonContains('bulan_alokasi', $alias)
-                      ->orWhere('catatan_alokasi', 'like', "%{$alias}%");
-                }
+                  ->orWhere('catatan_alokasi', 'like', "%{$monthKey}%");
+
+                // 2. Format legacy tanpa tahun: wajib dibatasi ke tahun kalender yang sama ($year)
+                $q->orWhere(function ($legacy) use ($targetMonth, $year, $aliases, $fullAliases) {
+                    $legacy->where(function ($yearFilter) use ($year) {
+                        $yearFilter->whereYear('created_at', $year)
+                            ->orWhere('catatan_alokasi', 'like', "%{$year}%");
+                    })->where(function ($monthMatch) use ($targetMonth, $aliases, $fullAliases) {
+                        $monthMatch->whereJsonContains('bulan_alokasi', $targetMonth)
+                            ->orWhereJsonContains('bulan_alokasi', (string)$targetMonth);
+                        foreach ($aliases as $alias) {
+                            $monthMatch->orWhereJsonContains('bulan_alokasi', $alias);
+                        }
+                        foreach ($fullAliases as $fullAlias) {
+                            $monthMatch->orWhere('catatan_alokasi', 'like', "%{$fullAlias}%");
+                        }
+                    });
+                });
             })
             ->exists();
     }
@@ -257,24 +273,23 @@ class Tagihan extends Model
         $cleanNew = preg_replace('/[^a-z0-9]/', '', $namaLower);
 
         $newInfo = self::extractMonthAndYear($namaTrim, $jatuhTempo);
+        $newIsSpp = $newInfo['is_spp'];
+        $newYear = $newInfo['year'] ?? ($jatuhTempo ? (int)Carbon::parse($jatuhTempo)->year : null);
 
         foreach ($existingBills as $exist) {
             $existNama = trim($exist->nama_tagihan ?? '');
             $existLower = strtolower($existNama);
+            $existIsSpp = $exist->isSpp();
 
-            // 1. Exact match (case-insensitive & trimmed)
-            if (strcasecmp($existNama, $namaTrim) === 0) {
-                return $exist;
+            // Pisahkan mutlak antara tagihan SPP dan Non-SPP:
+            // Tagihan non-SPP (Ujian, Wisuda, dll.) tidak boleh memblokir pembuatan SPP bulanan (dan sebaliknya).
+            if ($newIsSpp !== $existIsSpp) {
+                continue;
             }
 
-            // 2. Normalized alphanumeric match
-            $cleanExist = preg_replace('/[^a-z0-9]/', '', $existLower);
-            if ($cleanNew !== '' && $cleanNew === $cleanExist) {
-                return $exist;
-            }
-
-            // 3. Periode SPP / Bulanan yang sama
-            if ($newInfo['is_spp'] || str_contains($existLower, 'spp')) {
+            if ($newIsSpp) {
+                // Tagihan SPP wajib dibandingkan berdasarkan BULAN + TAHUN (bukan hanya string "SPP DESEMBER")
+                // agar SPP DESEMBER tahun 2025 tidak memblokir pembuatan SPP DESEMBER tahun 2026.
                 $existInfo = self::extractMonthAndYear($existNama, $exist->jatuh_tempo);
 
                 if ($existInfo['month'] === null && !empty($exist->keterangan)) {
@@ -287,24 +302,43 @@ class Tagihan extends Model
                     }
                 }
 
+                $existYear = $existInfo['year'] ?? ($exist->created_at ? (int)$exist->created_at->year : null);
+
                 if ($newInfo['month'] !== null && $existInfo['month'] !== null) {
                     if ($newInfo['month'] === $existInfo['month']) {
-                        $yearNew = $newInfo['year'];
-                        $yearExist = $existInfo['year'];
-
-                        if ($yearNew !== null && $yearExist !== null) {
-                            if ($yearNew === $yearExist) {
+                        if ($newYear !== null && $existYear !== null) {
+                            if ($newYear === $existYear) {
                                 return $exist;
                             }
-                        } else {
-                            $cYearExist = $exist->created_at ? (int)$exist->created_at->year : null;
-                            if ($yearNew && $cYearExist && $yearNew !== $cYearExist) {
-                                continue;
-                            }
-                            return $exist;
+                            // Bulan sama tetapi tahun berbeda (mis. Desember 2025 vs Desember 2026) -> BUKAN duplikat
+                            continue;
                         }
+
+                        return $exist;
                     }
+
+                    continue;
                 }
+
+                // Fallback jika bulan tidak terdeteksi sama sekali: cocokan nama hanya pada tahun yang sama
+                if (strcasecmp($existNama, $namaTrim) === 0 || ($cleanNew !== '' && $cleanNew === preg_replace('/[^a-z0-9]/', '', $existLower))) {
+                    if ($newYear !== null && $existYear !== null && $newYear !== $existYear) {
+                        continue;
+                    }
+                    return $exist;
+                }
+
+                continue;
+            }
+
+            // Non-SPP: cek kecocokan nama persis / alfanumerik
+            if (strcasecmp($existNama, $namaTrim) === 0) {
+                return $exist;
+            }
+
+            $cleanExist = preg_replace('/[^a-z0-9]/', '', $existLower);
+            if ($cleanNew !== '' && $cleanNew === $cleanExist) {
+                return $exist;
             }
         }
 
