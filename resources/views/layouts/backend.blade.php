@@ -145,6 +145,26 @@
                     </div>
                 </div>
 
+                {{-- Quiz Collapsible --}}
+                <div x-data="{ open: {{ request()->routeIs('backend.admin.promo-quiz.*') ? 'true' : 'false' }} }">
+                    <button type="button" @click="open = !open"
+                            class="nav-item {{ request()->routeIs('backend.admin.promo-quiz.*') ? 'font-semibold text-[#0B4F30]' : '' }}">
+                        <span class="flex items-center gap-2.5 min-w-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                            </svg>
+                            <span class="truncate">Quiz</span>
+                        </span>
+                        <svg class="w-3.5 h-3.5 transition-transform duration-150" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
+                    <div x-show="open" x-cloak class="mt-0.5 space-y-0.5">
+                        <a href="{{ route('backend.admin.promo-quiz.index') }}" class="nav-subitem {{ request()->routeIs('backend.admin.promo-quiz.index') || request()->routeIs('backend.admin.promo-quiz.create') || request()->routeIs('backend.admin.promo-quiz.edit') || request()->routeIs('backend.admin.promo-quiz.questions*') ? 'is-active' : '' }}">Daftar Quiz</a>
+                        <a href="{{ route('backend.admin.promo-quiz.attempts') }}" class="nav-subitem {{ request()->routeIs('backend.admin.promo-quiz.attempts') ? 'is-active' : '' }}">Riwayat &amp; Statistik</a>
+                    </div>
+                </div>
+
                 <a href="{{ route('backend.admin.quick-infos.index') }}"
                    class="nav-item {{ request()->routeIs('backend.admin.quick-infos.*') ? 'is-active' : '' }}">
                     <span class="flex items-center gap-2.5 min-w-0">

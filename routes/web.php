@@ -29,12 +29,14 @@ Route::get('/', function () {
     try {
         $quickInfos = \App\Models\QuickInfo::where('is_active', true)->orderBy('order', 'asc')->get();
         $instagramPosts = \App\Models\InstagramPost::where('is_active', true)->orderBy('order', 'asc')->take(9)->get();
+        $featuredQuiz = \App\Models\PromoQuiz::getLandingFeatured();
     } catch (\Exception $e) {
         $quickInfos = collect();
         $instagramPosts = collect();
+        $featuredQuiz = null;
     }
 
-    return view('welcome', compact('brosurs', 'quickInfos', 'instagramPosts'));
+    return view('welcome', compact('brosurs', 'quickInfos', 'instagramPosts', 'featuredQuiz'));
 });
 
 // Authentication
@@ -57,6 +59,12 @@ Route::post('/pmb/status', [\App\Http\Controllers\PmbStatusController::class, 'c
 Route::get('/pmb/loa/{registration_code}', [\App\Http\Controllers\PmbStatusController::class, 'printLoa'])->name('pmb.loa');
 Route::get('/kontak', [KontakController::class, 'index'])->name('kontak');
 Route::post('/kontak', [KontakController::class, 'store'])->name('kontak.store')->middleware('throttle:contact');
+
+// ===== Promotional Quiz Public Routes =====
+Route::get('/quiz', [\App\Http\Controllers\PromoQuizController::class, 'index'])->name('quiz.index');
+Route::get('/quiz/{slug}', [\App\Http\Controllers\PromoQuizController::class, 'show'])->name('quiz.show');
+Route::post('/quiz/{slug}/submit', [\App\Http\Controllers\PromoQuizController::class, 'submit'])->middleware('throttle:quiz_submit')->name('quiz.submit');
+Route::get('/quiz/{slug}/hasil/{token}', [\App\Http\Controllers\PromoQuizController::class, 'result'])->name('quiz.result');
 
 // ===== KTM Public Route (QR Scan) =====
 Route::get('/p/{qr_token}', function ($qr_token) {
@@ -400,6 +408,25 @@ Route::prefix('backend')->name('backend.')->middleware('auth')->group(function (
         Route::resource('/admin/blog', \App\Http\Controllers\Backend\BlogPostController::class, [
             'names' => 'admin.blog',
         ])->except(['show']);
+
+        // Quiz Promosi Kampus Management
+        Route::prefix('admin/quiz')->name('admin.promo-quiz.')->group(function () {
+            Route::get('/', [\App\Http\Controllers\Backend\AdminPromoQuizController::class, 'index'])->name('index');
+            Route::get('/riwayat', [\App\Http\Controllers\Backend\AdminPromoQuizController::class, 'attempts'])->name('attempts');
+            Route::get('/create', [\App\Http\Controllers\Backend\AdminPromoQuizController::class, 'create'])->name('create');
+            Route::post('/', [\App\Http\Controllers\Backend\AdminPromoQuizController::class, 'store'])->name('store');
+            Route::get('/{quiz}/edit', [\App\Http\Controllers\Backend\AdminPromoQuizController::class, 'edit'])->name('edit');
+            Route::put('/{quiz}', [\App\Http\Controllers\Backend\AdminPromoQuizController::class, 'update'])->name('update');
+            Route::delete('/{quiz}', [\App\Http\Controllers\Backend\AdminPromoQuizController::class, 'destroy'])->name('destroy');
+            Route::post('/{quiz}/toggle-active', [\App\Http\Controllers\Backend\AdminPromoQuizController::class, 'toggleActive'])->name('toggle-active');
+            Route::post('/{quiz}/set-featured', [\App\Http\Controllers\Backend\AdminPromoQuizController::class, 'setFeatured'])->name('set-featured');
+
+            // Questions CRUD per Quiz
+            Route::get('/{quiz}/questions', [\App\Http\Controllers\Backend\AdminPromoQuizController::class, 'questions'])->name('questions');
+            Route::post('/{quiz}/questions', [\App\Http\Controllers\Backend\AdminPromoQuizController::class, 'storeQuestion'])->name('questions.store');
+            Route::put('/{quiz}/questions/{question}', [\App\Http\Controllers\Backend\AdminPromoQuizController::class, 'updateQuestion'])->name('questions.update');
+            Route::delete('/{quiz}/questions/{question}', [\App\Http\Controllers\Backend\AdminPromoQuizController::class, 'destroyQuestion'])->name('questions.destroy');
+        });
 
         // Quick Information Management
         Route::resource('/admin/quick-infos', \App\Http\Controllers\Backend\QuickInfoController::class, [

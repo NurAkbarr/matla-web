@@ -57,7 +57,7 @@
                     @if(!$isMahasiswa)
                     <div class="hidden lg:flex items-center space-x-8">
                         <a href="{{ url('/') }}#beranda" :class="isGreen ? 'text-white/90 hover:text-amber-400' : 'text-gray-600 hover:text-primary'" class="font-semibold transition-colors">Beranda</a>
-                        <a href="{{ url('/') }}#tentang" :class="isGreen ? 'text-white/90 hover:text-amber-400' : 'text-gray-600 hover:text-primary'" class="font-semibold transition-colors">Tentang</a>
+                        <a href="{{ route('quiz.index') }}" :class="isGreen ? 'text-white/90 hover:text-amber-400' : '{{ request()->routeIs('quiz.*') ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary' }}'" class="font-semibold transition-colors">Quiz</a>
                         <a href="{{ url('/') }}#keunggulan" :class="isGreen ? 'text-white/90 hover:text-amber-400' : 'text-gray-600 hover:text-primary'" class="font-semibold transition-colors">Keunggulan</a>
                         <a href="{{ route('informasi.prodi') }}" :class="isGreen ? 'text-white/90 hover:text-amber-400' : '{{ request()->routeIs('informasi.prodi') ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary' }}'" class="font-semibold transition-colors">Program Studi</a>
                         <a href="{{ route('blog.index') }}" :class="isGreen ? 'text-white/90 hover:text-amber-400' : '{{ request()->routeIs('blog.*') ? 'text-primary font-bold' : 'text-gray-600 hover:text-primary' }}'" class="font-semibold transition-colors">Blog</a>
@@ -184,7 +184,7 @@
                         </form>
                     @else
                         <a href="{{ url('/') }}#beranda" @click="mobileNavOpen = false" class="mobile-nav-link block px-4 py-2.5 text-gray-700 font-medium rounded-md hover:bg-gray-50 hover:text-primary transition-all">Beranda</a>
-                        <a href="{{ url('/') }}#tentang" @click="mobileNavOpen = false" class="mobile-nav-link block px-4 py-2.5 text-gray-700 font-medium rounded-md hover:bg-gray-50 hover:text-primary transition-all">Tentang</a>
+                        <a href="{{ route('quiz.index') }}" @click="mobileNavOpen = false" class="mobile-nav-link block px-4 py-2.5 {{ request()->routeIs('quiz.*') ? 'text-primary bg-emerald-50 font-bold' : 'text-gray-700 font-medium hover:bg-gray-50 hover:text-primary' }} rounded-md transition-all">Quiz</a>
                         <a href="{{ url('/') }}#keunggulan" @click="mobileNavOpen = false" class="mobile-nav-link block px-4 py-2.5 text-gray-700 font-medium rounded-md hover:bg-gray-50 hover:text-primary transition-all">Keunggulan</a>
                         <a href="{{ route('informasi.prodi') }}" @click="mobileNavOpen = false" class="mobile-nav-link block px-4 py-2.5 {{ request()->routeIs('informasi.prodi') ? 'text-primary bg-emerald-50 font-bold' : 'text-gray-700 font-medium hover:bg-gray-50 hover:text-primary' }} rounded-md transition-all">Program Studi</a>
                         <a href="{{ route('blog.index') }}" @click="mobileNavOpen = false" class="mobile-nav-link block px-4 py-2.5 {{ request()->routeIs('blog.*') ? 'text-primary bg-emerald-50 font-bold' : 'text-gray-700 font-medium hover:bg-gray-50 hover:text-primary' }} rounded-md transition-all">Blog</a>

@@ -74,6 +74,13 @@ class AppServiceProvider extends ServiceProvider
             });
         });
 
+        // Rate Limiter for Promotional Quiz Submissions (Anti-Spam per IP)
+        RateLimiter::for('quiz_submit', function (Request $request) {
+            return Limit::perHour(10)->by($request->ip())->response(function (Request $request, array $headers) {
+                return back()->with('error', 'Terlalu banyak pengiriman jawaban quiz dari jaringan ini. Silakan coba lagi dalam 1 jam.');
+            });
+        });
+
         // Global/Login Rate Limiter
         RateLimiter::for('login', function (Request $request) {
             return Limit::perMinute(5)->by($request->ip())->response(function (Request $request, array $headers) {

@@ -400,6 +400,102 @@
     </div>
 </section>
 
+@if(!empty($featuredQuiz) && $featuredQuiz->questions->isNotEmpty())
+@php
+    $firstPromoQuestion = $featuredQuiz->questions->first();
+    $promoQuestionCount = (int) ($featuredQuiz->questions_count ?? $featuredQuiz->questions->count());
+@endphp
+<!-- Quiz Promosi Kampus Section -->
+<section id="quiz-promosi" aria-labelledby="quiz-promosi-heading" class="py-16 sm:py-20 lg:py-24 bg-[#FAF8F3] border-y border-[#E8E2D5]">
+    <div class="container mx-auto px-5 sm:px-6 lg:px-12">
+        <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+
+            {{-- Kolom Kiri: Tagline Dinamis + Metadata + CTA --}}
+            <div class="lg:col-span-5 space-y-5">
+                <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-[#006837]">
+                    <span class="w-5 h-0.5 bg-[#FCA900]" aria-hidden="true"></span>
+                    <span>{{ $featuredQuiz->topic }}</span>
+                </div>
+
+                <h2 id="quiz-promosi-heading" class="text-2xl sm:text-3xl lg:text-[2.15rem] font-extrabold text-[#111915] leading-[1.2] tracking-tight">
+                    {{ $featuredQuiz->display_title }}
+                </h2>
+
+                <p class="text-sm sm:text-base text-[#43524B] leading-relaxed">
+                    {{ $featuredQuiz->promo_tagline }}
+                </p>
+
+                <div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-sm font-semibold text-[#111915] tabular-nums">
+                    <span class="inline-flex items-center gap-2">
+                        <svg class="w-4 h-4 text-[#006837] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                        </svg>
+                        <span>{{ $promoQuestionCount }} Soal Pilihan Ganda</span>
+                    </span>
+                    <span class="inline-flex items-center gap-2">
+                        <svg class="w-4 h-4 text-[#006837] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span>Estimasi {{ $featuredQuiz->estimated_minutes }} Menit</span>
+                    </span>
+                </div>
+
+                <div class="pt-2 flex flex-wrap items-center gap-3">
+                    <a href="{{ route('quiz.show', $featuredQuiz->slug) }}"
+                       class="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-lg bg-[#006837] hover:bg-[#004d29] text-white text-sm font-bold transition-colors">
+                        <span>Mulai Quiz</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                        </svg>
+                    </a>
+                    <a href="{{ route('informasi.prodi') }}"
+                       class="inline-flex items-center justify-center min-h-[46px] px-5 py-3 rounded-lg bg-white border border-[#D4DDD8] hover:border-[#006837] text-[#111915] hover:text-[#006837] text-sm font-semibold transition-colors">
+                        Lihat Program Studi
+                    </a>
+                </div>
+            </div>
+
+            {{-- Kolom Kanan: Kartu Soal #1 Interaktif --}}
+            <div class="lg:col-span-7">
+                <div class="bg-white rounded-xl border border-[#DCE2DF] overflow-hidden">
+                    <div class="px-5 sm:px-6 py-3.5 bg-[#006837] text-white flex items-center justify-between gap-3">
+                        <span class="text-xs sm:text-sm font-bold tracking-wide">Soal #1 dari {{ $promoQuestionCount }}</span>
+                        <span class="text-xs font-semibold text-amber-300">Pembahasan Lengkap di Akhir</span>
+                    </div>
+
+                    <div class="p-5 sm:p-7">
+                        <p class="text-base sm:text-lg font-bold text-[#111915] leading-relaxed">
+                            {{ $firstPromoQuestion->question_text }}
+                        </p>
+
+                        <div class="mt-5 space-y-2.5">
+                            @foreach($firstPromoQuestion->publicOptions() as $optKey => $optText)
+                                <a href="{{ route('quiz.show', ['slug' => $featuredQuiz->slug, 'q1' => $optKey]) }}"
+                                   class="group flex items-start gap-3.5 w-full min-h-[48px] px-4 py-3 rounded-lg border border-[#DCE2DF] bg-[#FAFBFB] hover:bg-[#EDF7F1] hover:border-[#006837] transition-colors">
+                                    <span class="w-7 h-7 rounded-md border border-[#C6D0CA] bg-white group-hover:bg-[#006837] group-hover:border-[#006837] group-hover:text-white text-[#111915] text-xs font-bold inline-flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                                        {{ strtoupper($optKey) }}
+                                    </span>
+                                    <span class="text-sm sm:text-[15px] font-medium text-[#1F2937] group-hover:text-[#0B4F30] leading-snug pt-0.5">
+                                        {{ $optText }}
+                                    </span>
+                                </a>
+                            @endforeach
+                        </div>
+
+                        <div class="mt-5 pt-4 border-t border-[#EEF2F0] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[#5F7068]">
+                            <span>Pilih salah satu jawaban di atas untuk langsung melanjutkan ke Soal #2.</span>
+                            <a href="{{ route('quiz.show', $featuredQuiz->slug) }}" class="font-bold text-[#006837] hover:underline whitespace-nowrap">
+                                Buka halaman penuh &rarr;
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+@endif
 
 <!-- Tentang Section -->
 <section id="tentang-detail" class="relative min-h-[400px] lg:min-h-[500px] flex items-center bg-white py-14 sm:py-20 lg:py-28 border-b border-gray-100">
