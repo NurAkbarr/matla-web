@@ -58,6 +58,43 @@
     --shadow-dropdown: 0 4px 16px rgba(0, 43, 22, 0.08);
     --shadow-modal: 0 16px 48px rgba(0, 43, 22, 0.16);
     --shadow-drawer: 0 8px 32px rgba(0, 43, 22, 0.25);
+
+    /* Dashboard UI Standard Tokens (Crisp White Institutional & Excel-Grade Grid) */
+    --bg-canvas: #F5F7F6;
+    --bg-surface: #FFFFFF;
+    --bg-header: #F2F5F3;
+    --bg-subtle: #FAFBFB;
+    --bg-row-index: #F6F8F7;
+    --border-hairline: #E2E7E4;
+    --border-grid: #DFE5E1;
+    --border-strong: #C6D0CA;
+    --text-primary: #111915;
+    --text-secondary: #43524B;
+    --text-muted-ui: #5F7068;
+    --brand-active: #0B4F30;
+    --brand-hover: #157347;
+    --brand-active-hover: #083D24;
+    --brand-tint: #EDF7F1;
+    --brand-tint-strong: #DFF1E6;
+    --brand-border-tint: #B7DEC6;
+    --status-success-bg: #ECF7F0;
+    --status-success-border: #B7DEC6;
+    --status-success-text: #0F5132;
+    --status-warning-bg: #FEF7E6;
+    --status-warning-border: #F2D694;
+    --status-warning-text: #854D0E;
+    --status-danger-bg: #FEF2F2;
+    --status-danger-border: #F5C2C2;
+    --status-danger-text: #B42318;
+    --role-mhs-bg: #EEF6F1;
+    --role-mhs-border: #C3DFCE;
+    --role-mhs-text: #115133;
+    --role-dsn-bg: #EEF4FB;
+    --role-dsn-border: #C2D6EE;
+    --role-dsn-text: #1D4678;
+    --role-adm-bg: #F3F1FA;
+    --role-adm-border: #D2C9EC;
+    --role-adm-text: #4C2F85;
 }
 
 .dark {
@@ -306,4 +343,462 @@
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
     }
+}
+
+/* ==========================================================================
+   Dashboard UI Standard — Crisp White Institutional & Excel-Grade Grid
+   ========================================================================== */
+.admin-shell {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+}
+.admin-shell h1,
+.admin-shell h2,
+.admin-shell h3,
+.admin-shell h4 {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--text-primary);
+}
+.admin-shell ::selection {
+    background: #D1EDE0;
+    color: #083D24;
+}
+.admin-shell :focus-visible {
+    outline: 2px solid #157347 !important;
+    outline-offset: 1px !important;
+}
+.admin-shell ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+.admin-shell ::-webkit-scrollbar-track {
+    background: #F4F6F5;
+}
+.admin-shell ::-webkit-scrollbar-thumb {
+    background: #C7D1CC;
+    border-radius: 4px;
+}
+.admin-shell ::-webkit-scrollbar-thumb:hover {
+    background: #9FB0A7;
+}
+
+/* Sidebar Navigation Contract (White Surface + Matla Forest-Green Hover) */
+.admin-shell .nav-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 6.5px 10px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #2B3932;
+    background-color: transparent;
+    transition: background-color 140ms ease, color 140ms ease;
+    cursor: pointer;
+    text-align: left;
+}
+.admin-shell .nav-item svg {
+    color: #55665E;
+    transition: color 140ms ease;
+    flex-shrink: 0;
+}
+.admin-shell .nav-subitem {
+    display: block;
+    width: 100%;
+    padding: 6px 10px 6px 32px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #43524B;
+    background-color: transparent;
+    transition: background-color 140ms ease, color 140ms ease;
+    cursor: pointer;
+}
+.admin-shell .nav-item:hover,
+.admin-shell .nav-subitem:hover {
+    background-color: var(--brand-hover);
+    color: #FFFFFF;
+}
+.admin-shell .nav-item:hover svg {
+    color: #FFFFFF;
+}
+.admin-shell .nav-item.is-active,
+.admin-shell .nav-subitem.is-active {
+    background-color: var(--brand-active);
+    color: #FFFFFF;
+    font-weight: 600;
+}
+.admin-shell .nav-item.is-active svg {
+    color: #FFFFFF;
+}
+.admin-shell .nav-item.is-active:hover,
+.admin-shell .nav-subitem.is-active:hover {
+    background-color: var(--brand-active-hover);
+    color: #FFFFFF;
+}
+.admin-shell .nav-item.is-danger {
+    color: #B42318;
+}
+.admin-shell .nav-item.is-danger svg {
+    color: #B42318;
+}
+.admin-shell .nav-item.is-danger:hover {
+    background-color: #B42318;
+    color: #FFFFFF;
+}
+.admin-shell .nav-item.is-danger:hover svg {
+    color: #FFFFFF;
+}
+
+/* Standard Clean Institutional Dashboard Table */
+.dashboard-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #FFFFFF;
+}
+.dashboard-table thead th {
+    background-color: #F7F9F8;
+    color: #5F7068;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 1px solid #E2E7E4;
+    white-space: nowrap;
+}
+.dashboard-table thead th.text-right {
+    text-align: right;
+}
+.dashboard-table tbody td {
+    padding: 11px 14px;
+    font-size: 13.5px;
+    color: #111915;
+    border-bottom: 1px solid #EEF2F0;
+    vertical-align: middle;
+}
+.dashboard-table tbody tr:last-child td {
+    border-bottom: none;
+}
+.dashboard-table tbody tr {
+    transition: background-color 140ms ease;
+}
+.dashboard-table tbody tr:hover {
+    background-color: #EDF7F1;
+}
+
+/* Excel-Grade Structured Data Table (Optional for Full Dense Ledger Pages) */
+.excel-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #FFFFFF;
+}
+.excel-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background-color: #F2F5F3;
+    color: #26352E;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    text-align: left;
+    padding: 9px 12px;
+    border-bottom: 1px solid #C6D0CA;
+    border-right: 1px solid #DFE5E1;
+    white-space: nowrap;
+}
+.excel-table thead th:last-child {
+    border-right: none;
+}
+.excel-table tbody td {
+    padding: 8px 12px;
+    font-size: 13.5px;
+    color: #111915;
+    border-bottom: 1px solid #DFE5E1;
+    border-right: 1px solid #EAEFED;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+.excel-table tbody td:last-child {
+    border-right: none;
+}
+.excel-table.density-compact thead th {
+    padding: 7px 10px;
+}
+.excel-table.density-compact tbody td {
+    padding: 5px 10px;
+    font-size: 12.5px;
+}
+.excel-table tbody tr:nth-child(even) {
+    background-color: #FAFBFB;
+}
+.excel-table tbody tr:hover {
+    background-color: #EDF7F1;
+}
+.excel-table tbody tr.is-selected {
+    background-color: #DFF1E6;
+}
+.excel-table tbody td.row-num,
+.excel-table thead th.row-num-head {
+    width: 40px;
+    min-width: 40px;
+    text-align: center;
+    background-color: #F6F8F7;
+    color: #607068;
+    font-variant-numeric: tabular-nums;
+    border-right: 1px solid #C6D0CA;
+}
+.excel-table thead th.row-num-head {
+    background-color: #F2F5F3;
+}
+.excel-table tbody tr:hover td.row-num {
+    background-color: #E3F1E8;
+    color: #0B4F30;
+    font-weight: 600;
+}
+.excel-table tbody td.cell-active {
+    outline: 2px solid #157347;
+    outline-offset: -2px;
+    background-color: #FFFFFF !important;
+}
+
+/* Rectangular Muted High-Contrast Semantic Badges */
+.ui-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+.ui-badge-success {
+    background-color: var(--status-success-bg);
+    border-color: var(--status-success-border);
+    color: var(--status-success-text);
+}
+.ui-badge-warning {
+    background-color: var(--status-warning-bg);
+    border-color: var(--status-warning-border);
+    color: var(--status-warning-text);
+}
+.ui-badge-danger {
+    background-color: var(--status-danger-bg);
+    border-color: var(--status-danger-border);
+    color: var(--status-danger-text);
+}
+.ui-badge-neutral {
+    background-color: #F2F5F3;
+    border-color: #D5DDD8;
+    color: #43524B;
+}
+.ui-badge-mhs {
+    background-color: var(--role-mhs-bg);
+    border-color: var(--role-mhs-border);
+    color: var(--role-mhs-text);
+}
+.ui-badge-dsn {
+    background-color: var(--role-dsn-bg);
+    border-color: var(--role-dsn-border);
+    color: var(--role-dsn-text);
+}
+.ui-badge-adm {
+    background-color: var(--role-adm-bg);
+    border-color: var(--role-adm-border);
+    color: var(--role-adm-text);
+}
+
+/* Reusable Crisp Institutional Admin Controls */
+.admin-panel {
+    background-color: #FFFFFF;
+    border: 1px solid #DCE2DF;
+    border-radius: 8px;
+}
+.admin-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 6px;
+    background-color: #0B4F30;
+    color: #FFFFFF;
+    font-size: 12.5px;
+    font-weight: 600;
+    transition: background-color 140ms ease;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.admin-btn-primary:hover {
+    background-color: #157347;
+    color: #FFFFFF;
+}
+.admin-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 6px;
+    background-color: #FFFFFF;
+    border: 1px solid #DCE2DF;
+    color: #43524B;
+    font-size: 12.5px;
+    font-weight: 500;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.admin-btn-secondary:hover {
+    background-color: #EDF7F1;
+    border-color: #B7DEC6;
+    color: #0B4F30;
+}
+.admin-btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 6px;
+    background-color: #B42318;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 600;
+    transition: background-color 140ms ease;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.admin-btn-danger:hover {
+    background-color: #911C13;
+}
+.admin-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 5px;
+    border: 1px solid #DCE2DF;
+    background-color: #FFFFFF;
+    color: #43524B;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    cursor: pointer;
+}
+.admin-icon-btn:hover {
+    background-color: #157347;
+    border-color: #157347;
+    color: #FFFFFF;
+}
+.admin-icon-btn.is-danger:hover {
+    background-color: #B42318;
+    border-color: #B42318;
+    color: #FFFFFF;
+}
+.admin-input,
+.admin-select {
+    height: 34px;
+    border-radius: 6px;
+    background-color: #FFFFFF;
+    border: 1px solid #CFD7D2;
+    font-size: 12.5px;
+    color: #111915;
+    transition: border-color 140ms ease;
+}
+.admin-input::placeholder {
+    color: #5F7068;
+}
+.admin-input:focus,
+.admin-select:focus {
+    outline: none;
+    border-color: #157347;
+}
+.admin-alert-success {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    background-color: #ECF7F0;
+    border: 1px solid #B7DEC6;
+    color: #0F5132;
+    font-size: 13px;
+    font-weight: 500;
+}
+.admin-alert-danger {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    background-color: #FEF2F2;
+    border: 1px solid #F5C2C2;
+    color: #B42318;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+/* Global Institutional Harmonizer for All Legacy Admin Portal Subpages */
+.admin-shell main .rounded-\[2rem\],
+.admin-shell main .rounded-\[2\.5rem\],
+.admin-shell main .rounded-\[24px\],
+.admin-shell main .rounded-3xl,
+.admin-shell main .rounded-2xl {
+    border-radius: 8px;
+}
+.admin-shell main .rounded-b-\[2rem\],
+.admin-shell main .rounded-t-\[2\.5rem\] {
+    border-radius: 0;
+}
+.admin-shell main .shadow-sm,
+.admin-shell main .shadow-md,
+.admin-shell main .shadow-lg,
+.admin-shell main .shadow-xl,
+.admin-shell main .shadow-2xl {
+    box-shadow: none;
+}
+.admin-shell main .backdrop-blur-sm,
+.admin-shell main .backdrop-blur-md {
+    backdrop-filter: none;
+}
+.admin-shell main .bg-primary {
+    background-color: #0B4F30;
+}
+.admin-shell main .bg-primary:hover,
+.admin-shell main .hover\:bg-primary-dark:hover {
+    background-color: #157347;
+}
+.admin-shell main .text-primary {
+    color: #0B4F30;
+}
+.admin-shell main .border-gray-100,
+.admin-shell main .border-gray-200,
+.admin-shell main .border-slate-200,
+.admin-shell main .border-slate-100 {
+    border-color: #DCE2DF;
+}
+.admin-shell main table:not(.dashboard-table):not(.excel-table) thead th {
+    background-color: #F7F9F8;
+    color: #5F7068;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    border-bottom: 1px solid #E2E7E4;
+}
+.admin-shell main table:not(.dashboard-table):not(.excel-table) tbody tr:hover {
+    background-color: #EDF7F1;
+}
+.admin-shell main table:not(.dashboard-table):not(.excel-table) tbody td {
+    border-color: #EEF2F0;
 }

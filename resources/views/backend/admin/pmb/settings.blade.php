@@ -1,113 +1,104 @@
 @extends('layouts.backend')
 
 @section('title', 'Pengaturan PMB')
-@section('breadcrumb', 'Manajemen Konten > Pengaturan PMB')
+@section('breadcrumb', 'PMB / Pengaturan PMB')
 
 @section('content')
-<div class="max-w-4xl mx-auto">
-    <div class="mb-6 md:mb-10">
-        <h1 class="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight">Pengaturan PMB</h1>
-        <p class="text-xs md:text-sm text-gray-500 font-medium italic">Atur konfigurasi penerimaan mahasiswa baru di sini</p>
+<div class="max-w-4xl space-y-5">
+    <div class="min-w-0">
+        <h1 class="text-[22px] font-bold text-[#111915] tracking-[-0.02em] leading-tight">Pengaturan PMB</h1>
+        <p class="mt-1 text-[13px] text-[#5F7068]">Atur status pendaftaran, jadwal gelombang, dan link grup WhatsApp resmi tiap prodi.</p>
     </div>
 
-    <div class="bg-white rounded-[2rem] p-6 md:p-10 shadow-sm border border-gray-100">
-        <form action="{{ route('backend.admin.pmb.settings.update') }}" method="POST">
-            @csrf
-            
-            <div class="space-y-6 md:space-y-8">
-                <!-- Status Pendaftaran -->
-                <div class="p-5 md:p-8 bg-gray-50 rounded-3xl border border-gray-100">
-                    <h3 class="text-base md:text-lg font-bold text-gray-900 mb-4">Status Pendaftaran</h3>
-                    <div class="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-8">
-                        <label class="flex items-center space-x-3 cursor-pointer group">
-                            <input type="radio" name="pmb_is_open" value="1" {{ $settings['pmb_is_open'] == '1' ? 'checked' : '' }} class="w-5 h-5 text-primary border-gray-300 focus:ring-primary transition-all">
-                            <span class="text-gray-700 font-bold text-sm group-hover:text-primary">Buka Pendaftaran</span>
-                        </label>
-                        <label class="flex items-center space-x-3 cursor-pointer group">
-                            <input type="radio" name="pmb_is_open" value="0" {{ $settings['pmb_is_open'] == '0' ? 'checked' : '' }} class="w-5 h-5 text-red-500 border-gray-300 focus:ring-red-500 transition-all">
-                            <span class="text-gray-700 font-bold text-sm group-hover:text-red-500">Tutup Pendaftaran</span>
-                        </label>
-                    </div>
+    @if(session('success'))
+        <div class="admin-alert-success">{{ session('success') }}</div>
+    @endif
+
+    <form action="{{ route('backend.admin.pmb.settings.update') }}" method="POST" class="admin-panel divide-y divide-[#EAEFED] overflow-hidden">
+        @csrf
+
+        {{-- Status Pendaftaran --}}
+        <div class="p-5">
+            <h2 class="text-[14px] font-semibold text-[#111915]">Status Pendaftaran</h2>
+            <p class="text-[12.5px] text-[#5F7068] mt-0.5">Tentukan apakah formulir pendaftaran PMB saat ini dibuka atau ditutup.</p>
+            <div class="mt-3.5 flex flex-wrap items-center gap-6">
+                <label class="inline-flex items-center gap-2.5 cursor-pointer">
+                    <input type="radio" name="pmb_is_open" value="1" {{ $settings['pmb_is_open'] == '1' ? 'checked' : '' }} class="w-4 h-4 accent-[#0B4F30] cursor-pointer">
+                    <span class="text-[13px] font-semibold text-[#111915]">Buka Pendaftaran</span>
+                </label>
+                <label class="inline-flex items-center gap-2.5 cursor-pointer">
+                    <input type="radio" name="pmb_is_open" value="0" {{ $settings['pmb_is_open'] == '0' ? 'checked' : '' }} class="w-4 h-4 accent-[#B42318] cursor-pointer">
+                    <span class="text-[13px] font-semibold text-[#43524B]">Tutup Pendaftaran</span>
+                </label>
+            </div>
+        </div>
+
+        {{-- Jadwal & Tautan --}}
+        <div class="p-5 space-y-4">
+            <h2 class="text-[14px] font-semibold text-[#111915]">Gelombang, Jadwal &amp; Tautan</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-[12px] font-semibold text-[#43524B] mb-1">Gelombang &amp; Tahun Akademik</label>
+                    <input type="text" name="pmb_gelombang" value="{{ old('pmb_gelombang', $settings['pmb_gelombang']) }}" required placeholder="Contoh: 2026/2027 - Gelombang 1" class="admin-input w-full px-3">
+                    @error('pmb_gelombang') <span class="text-[11.5px] text-[#B42318] mt-1 block">{{ $message }}</span> @enderror
                 </div>
 
-                <!-- Detail Pendaftaran -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="space-y-2">
-                        <label class="text-xs md:text-sm font-bold text-gray-700 block">Gelombang & Tahun Akademik</label>
-                        <input type="text" name="pmb_gelombang" value="{{ old('pmb_gelombang', $settings['pmb_gelombang']) }}" required
-                            class="w-full px-4 md:px-5 py-3 md:py-4 bg-gray-50 border border-gray-100 rounded-xl md:rounded-2xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary focus:bg-white text-gray-700 font-medium text-sm transition-all"
-                            placeholder="Contoh: 2024/2025 - Gelombang 1">
-                        @error('pmb_gelombang') <span class="text-xs text-red-500">{{ $message }}</span> @enderror
-                    </div>
-
-                    <div class="space-y-2">
-                        <label class="text-xs md:text-sm font-bold text-gray-700 block">Batas Waktu Countdown (Saat Buka)</label>
-                        <input type="datetime-local" name="pmb_end_date" value="{{ old('pmb_end_date', date('Y-m-d\TH:i', strtotime($settings['pmb_end_date']))) }}" 
-                            step="60" required
-                            class="w-full px-4 md:px-5 py-3 md:py-4 bg-gray-50 border border-gray-100 rounded-xl md:rounded-2xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary focus:bg-white text-gray-700 font-medium text-sm transition-all">
-                        @error('pmb_end_date') <span class="text-xs text-red-500">{{ $message }}</span> @enderror
-                        <p class="text-[9px] md:text-[10px] text-gray-400 mt-1 uppercase tracking-widest font-bold text-emerald-600">Digunakan saat pendaftaran aktif.</p>
-                    </div>
-
-                    <div class="space-y-2">
-                        <label class="text-xs md:text-sm font-bold text-gray-700 block text-orange-600">Tanggal Pembukaan (Coming Soon)</label>
-                        <input type="datetime-local" name="pmb_start_date" value="{{ old('pmb_start_date', date('Y-m-d\TH:i', strtotime($settings['pmb_start_date']))) }}" step="60" required
-                            class="w-full px-4 md:px-5 py-3 md:py-4 bg-orange-50 border border-orange-100 rounded-xl md:rounded-2xl focus:outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 focus:bg-white text-gray-700 font-bold text-sm transition-all">
-                        @error('pmb_start_date') <span class="text-xs text-red-500">{{ $message }}</span> @enderror
-                        <p class="text-[9px] md:text-[10px] text-gray-400 mt-1 uppercase tracking-widest font-bold text-orange-600">Digunakan sebagai target hitung mundur saat pendaftaran ditutup.</p>
-                    </div>
+                <div>
+                    <label class="block text-[12px] font-semibold text-[#43524B] mb-1">Batas Waktu Countdown (Saat Buka)</label>
+                    <input type="datetime-local" name="pmb_end_date" value="{{ old('pmb_end_date', date('Y-m-d\TH:i', strtotime($settings['pmb_end_date']))) }}" step="60" required class="admin-input w-full px-3 tabular-nums">
+                    @error('pmb_end_date') <span class="text-[11.5px] text-[#B42318] mt-1 block">{{ $message }}</span> @enderror
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="space-y-2">
-                        <label class="text-xs md:text-sm font-bold text-gray-700 block">Link Formulir Pendaftaran</label>
-                        <input type="url" name="pmb_registration_link" value="{{ old('pmb_registration_link', $settings['pmb_registration_link']) }}" required
-                            class="w-full px-4 md:px-5 py-3 md:py-4 bg-gray-50 border border-gray-100 rounded-xl md:rounded-2xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary focus:bg-white text-gray-700 font-medium text-sm transition-all">
-                        @error('pmb_registration_link') <span class="text-xs text-red-500">{{ $message }}</span> @enderror
-                    </div>
-
-                    <div class="space-y-2">
-                        <label class="text-xs md:text-sm font-bold text-gray-700 block">Link Cek Status</label>
-                        <input type="url" name="pmb_status_link" value="{{ old('pmb_status_link', $settings['pmb_status_link']) }}" required
-                            class="w-full px-4 md:px-5 py-3 md:py-4 bg-gray-50 border border-gray-100 rounded-xl md:rounded-2xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary focus:bg-white text-gray-700 font-medium text-sm transition-all">
-                        @error('pmb_status_link') <span class="text-xs text-red-500">{{ $message }}</span> @enderror
-                    </div>
+                <div>
+                    <label class="block text-[12px] font-semibold text-[#43524B] mb-1">Tanggal Pembukaan (Coming Soon)</label>
+                    <input type="datetime-local" name="pmb_start_date" value="{{ old('pmb_start_date', date('Y-m-d\TH:i', strtotime($settings['pmb_start_date']))) }}" step="60" required class="admin-input w-full px-3 tabular-nums">
+                    <p class="text-[11.5px] text-[#5F7068] mt-1">Target hitung mundur saat pendaftaran sedang ditutup.</p>
+                    @error('pmb_start_date') <span class="text-[11.5px] text-[#B42318] mt-1 block">{{ $message }}</span> @enderror
                 </div>
-
-                <!-- Link Grup WhatsApp Resmi per Prodi -->
-                <div class="p-5 md:p-8 bg-emerald-50/60 rounded-3xl border border-emerald-100 space-y-5">
-                    <div>
-                        <h3 class="text-base md:text-lg font-bold text-gray-900">Link Grup WhatsApp Resmi per Prodi</h3>
-                        <p class="text-xs text-gray-600 mt-1">Ditampilkan sebagai tombol masuk grup WhatsApp di halaman sukses pendaftaran sesuai program studi yang dipilih pendaftar.</p>
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div class="space-y-2">
-                            <label for="pmb_wa_group_pai" class="text-xs md:text-sm font-bold text-gray-700 block">Link Grup WA PAI - Semester 1 - Angkatan 5</label>
-                            <input id="pmb_wa_group_pai" type="url" name="pmb_wa_group_pai" value="{{ old('pmb_wa_group_pai', $settings['pmb_wa_group_pai']) }}"
-                                class="w-full px-4 md:px-5 py-3 md:py-4 bg-white border border-emerald-200 rounded-xl md:rounded-2xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary text-gray-700 font-medium text-sm transition-all"
-                                placeholder="https://chat.whatsapp.com/...">
-                            @error('pmb_wa_group_pai') <span class="text-xs text-red-500">{{ $message }}</span> @enderror
-                        </div>
-
-                        <div class="space-y-2">
-                            <label for="pmb_wa_group_idad" class="text-xs md:text-sm font-bold text-gray-700 block">Link Grup WA Idad Lughowi - Semester 1 - Angkatan 5</label>
-                            <input id="pmb_wa_group_idad" type="url" name="pmb_wa_group_idad" value="{{ old('pmb_wa_group_idad', $settings['pmb_wa_group_idad']) }}"
-                                class="w-full px-4 md:px-5 py-3 md:py-4 bg-white border border-emerald-200 rounded-xl md:rounded-2xl focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary text-gray-700 font-medium text-sm transition-all"
-                                placeholder="https://chat.whatsapp.com/...">
-                            @error('pmb_wa_group_idad') <span class="text-xs text-red-500">{{ $message }}</span> @enderror
-                        </div>
-                    </div>
-                </div>
-
-
             </div>
 
-            <div class="mt-8 pt-8 border-t border-gray-100">
-                <button type="submit" class="w-full md:w-auto px-10 py-4 bg-primary hover:bg-primary-dark text-white rounded-xl md:rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-xl shadow-primary/20 transition-all transform hover:scale-[1.02] active:scale-95">
-                    Simpan Pengaturan
-                </button>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+                <div>
+                    <label class="block text-[12px] font-semibold text-[#43524B] mb-1">Link Formulir Pendaftaran</label>
+                    <input type="url" name="pmb_registration_link" value="{{ old('pmb_registration_link', $settings['pmb_registration_link']) }}" required class="admin-input w-full px-3">
+                    @error('pmb_registration_link') <span class="text-[11.5px] text-[#B42318] mt-1 block">{{ $message }}</span> @enderror
+                </div>
+
+                <div>
+                    <label class="block text-[12px] font-semibold text-[#43524B] mb-1">Link Cek Status</label>
+                    <input type="url" name="pmb_status_link" value="{{ old('pmb_status_link', $settings['pmb_status_link']) }}" required class="admin-input w-full px-3">
+                    @error('pmb_status_link') <span class="text-[11.5px] text-[#B42318] mt-1 block">{{ $message }}</span> @enderror
+                </div>
             </div>
-        </form>
-    </div>
+        </div>
+
+        {{-- Grup WhatsApp Resmi per Prodi --}}
+        <div class="p-5 space-y-4">
+            <div>
+                <h2 class="text-[14px] font-semibold text-[#111915]">Link Grup WhatsApp Resmi per Prodi</h2>
+                <p class="text-[12.5px] text-[#5F7068] mt-0.5">Ditampilkan sebagai tombol masuk grup WhatsApp di halaman sukses pendaftaran sesuai prodi pilihan pendaftar.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="pmb_wa_group_pai" class="block text-[12px] font-semibold text-[#43524B] mb-1">Grup WA PAI - Semester 1 - Angkatan 5</label>
+                    <input id="pmb_wa_group_pai" type="url" name="pmb_wa_group_pai" value="{{ old('pmb_wa_group_pai', $settings['pmb_wa_group_pai']) }}" placeholder="https://chat.whatsapp.com/..." class="admin-input w-full px-3">
+                    @error('pmb_wa_group_pai') <span class="text-[11.5px] text-[#B42318] mt-1 block">{{ $message }}</span> @enderror
+                </div>
+
+                <div>
+                    <label for="pmb_wa_group_idad" class="block text-[12px] font-semibold text-[#43524B] mb-1">Grup WA Idad Lughowi - Semester 1 - Angkatan 5</label>
+                    <input id="pmb_wa_group_idad" type="url" name="pmb_wa_group_idad" value="{{ old('pmb_wa_group_idad', $settings['pmb_wa_group_idad']) }}" placeholder="https://chat.whatsapp.com/..." class="admin-input w-full px-3">
+                    @error('pmb_wa_group_idad') <span class="text-[11.5px] text-[#B42318] mt-1 block">{{ $message }}</span> @enderror
+                </div>
+            </div>
+        </div>
+
+        {{-- Footer Save --}}
+        <div class="px-5 py-3.5 bg-[#FAFBFB] flex items-center justify-end">
+            <button type="submit" class="admin-btn-primary">Simpan Pengaturan</button>
+        </div>
+    </form>
 </div>
 @endsection

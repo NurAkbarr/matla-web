@@ -25,7 +25,10 @@ class DashboardController extends Controller
         }
         $pmbGelombang = \App\Models\Setting::get_value('pmb_gelombang', 'PMB Aktif');
 
-        $recentActivities = \App\Models\PmbRegistration::latest()->take(6)->get();
+        $recentActivities = \App\Models\PmbRegistration::latest()->take(15)->get();
+
+        $pmbAcceptedCount = \App\Models\PmbRegistration::where('status', 'accepted')->count();
+        $pmbRejectedCount = \App\Models\PmbRegistration::where('status', 'rejected')->count();
 
         return view('backend.admin.dashboard', compact(
             'totalMahasiswa',
@@ -33,6 +36,8 @@ class DashboardController extends Controller
             'totalAdmin',
             'pendaftarBaru',
             'totalPendaftar',
+            'pmbAcceptedCount',
+            'pmbRejectedCount',
             'cutiPending',
             'pmbIsOpen',
             'pmbGelombang',
