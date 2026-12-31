@@ -70,8 +70,11 @@ class SecurityHeaders
 
         $csp = implode('; ', $cspList);
 
-        // Allow override via env if needed
-        $csp = (string) env('SECURITY_CSP', $csp);
+        // Allow override via config if needed
+        $overrideCsp = config('app.security_csp');
+        if (is_string($overrideCsp) && $overrideCsp !== '') {
+            $csp = $overrideCsp;
+        }
         if ($csp !== '') {
             $response->headers->set('Content-Security-Policy', $csp);
         }

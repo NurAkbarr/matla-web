@@ -153,7 +153,7 @@ class TagihanController extends Controller
      */
     private function resolveGoogleSheetId(): ?string
     {
-        $sheetId = config('services.google_sheets.sheet_id') ?: env('GOOGLE_SHEET_ID');
+        $sheetId = config('services.google_sheets.sheet_id');
 
         if (!$sheetId) {
             return null;
@@ -180,8 +180,7 @@ class TagihanController extends Controller
             // 1. Cek file kredensial JSON (Service Account)
             $possiblePaths = [
                 config('services.google_sheets.credentials_path'),
-                env('GOOGLE_SHEETS_CREDENTIALS_PATH'),
-                env('GOOGLE_APPLICATION_CREDENTIALS'),
+                config('services.google_sheets.application_credentials'),
                 storage_path('app/google-credentials.json'),
                 storage_path('app/private/google-credentials.json'),
                 storage_path('google-credentials.json'),
@@ -196,15 +195,9 @@ class TagihanController extends Controller
             }
 
             // 2. Fallback OAuth Refresh Token jika kredensial file tidak ditemukan
-            $clientId = config('services.google_sheets.client_id')
-                ?: env('GOOGLE_DRIVE_KEUANGAN_CLIENT_ID')
-                ?: env('GOOGLE_DRIVE_CLIENT_ID');
-            $clientSecret = config('services.google_sheets.client_secret')
-                ?: env('GOOGLE_DRIVE_KEUANGAN_CLIENT_SECRET')
-                ?: env('GOOGLE_DRIVE_CLIENT_SECRET');
-            $refreshToken = config('services.google_sheets.refresh_token')
-                ?: env('GOOGLE_DRIVE_KEUANGAN_REFRESH_TOKEN')
-                ?: env('GOOGLE_DRIVE_REFRESH_TOKEN');
+            $clientId = config('services.google_sheets.client_id');
+            $clientSecret = config('services.google_sheets.client_secret');
+            $refreshToken = config('services.google_sheets.refresh_token');
 
             if ($clientId && $clientSecret && $refreshToken) {
                 $client->setClientId($clientId);

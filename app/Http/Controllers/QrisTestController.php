@@ -16,7 +16,7 @@ class QrisTestController extends Controller
 
     private function staticPayload(): string
     {
-        return (string) (env('QRIS_TEST_STATIC_PAYLOAD') ?: QrisDynamicService::DEFAULT_STATIC_QRIS);
+        return (string) (config('services.qris_test.static_payload') ?: QrisDynamicService::DEFAULT_STATIC_QRIS);
     }
 
     public function index()
@@ -208,3 +208,4 @@ class QrisTestController extends Controller
         return back()->with('success', "Data uji coba {$referenceCode} telah dihapus.");
     }
 }
+

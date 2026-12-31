@@ -15,7 +15,7 @@ class MaintenanceGate
             abort(403);
         }
 
-        $expected = (string) env('MAINTENANCE_TOKEN', '');
+        $expected = (string) config('app.maintenance_token', '');
         if ($expected === '') {
             // Fail closed: jangan pernah membuka endpoint maintenance tanpa token
             abort(404);

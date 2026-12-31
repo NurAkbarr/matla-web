@@ -37,9 +37,19 @@ return [
     'google_sheets' => [
         'sheet_id' => env('GOOGLE_SHEET_ID'),
         'credentials_path' => env('GOOGLE_SHEETS_CREDENTIALS_PATH'),
+        'application_credentials' => env('GOOGLE_APPLICATION_CREDENTIALS'),
         'client_id' => env('GOOGLE_DRIVE_KEUANGAN_CLIENT_ID') ?: env('GOOGLE_DRIVE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_DRIVE_KEUANGAN_CLIENT_SECRET') ?: env('GOOGLE_DRIVE_CLIENT_SECRET'),
         'refresh_token' => env('GOOGLE_DRIVE_KEUANGAN_REFRESH_TOKEN') ?: env('GOOGLE_DRIVE_REFRESH_TOKEN'),
+    ],
+
+    'telegram' => [
+        'bot_token' => env('TELEGRAM_BOT_TOKEN'),
+        'chat_id' => env('TELEGRAM_CHAT_ID'),
+    ],
+
+    'qris_test' => [
+        'static_payload' => env('QRIS_TEST_STATIC_PAYLOAD'),
     ],
 
     'slack' => [

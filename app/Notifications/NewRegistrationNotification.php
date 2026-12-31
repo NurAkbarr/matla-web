@@ -24,8 +24,8 @@ class NewRegistrationNotification extends Notification
 
     public function toTelegram($notifiable)
     {
-        $token = env('TELEGRAM_BOT_TOKEN');
-        $chatId = env('TELEGRAM_CHAT_ID');
+        $token = config('services.telegram.bot_token');
+        $chatId = config('services.telegram.chat_id');
 
         if (!$token || !$chatId) {
             return;

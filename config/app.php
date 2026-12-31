@@ -118,6 +118,10 @@ return [
     |
     */
 
+    'maintenance_token' => env('MAINTENANCE_TOKEN', ''),
+
+    'security_csp' => env('SECURITY_CSP'),
+
     'maintenance' => [
         'driver' => env('APP_MAINTENANCE_DRIVER', 'file'),
         'store' => env('APP_MAINTENANCE_STORE', 'database'),

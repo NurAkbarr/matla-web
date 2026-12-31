@@ -217,8 +217,8 @@ class PmbRegistrationController extends Controller
             $notification = new \App\Notifications\NewRegistrationNotification($registration);
             $notification->toTelegram(null);
 
-            // Email (To admin address defined in .env)
-            $adminEmail = env('MAIL_FROM_ADDRESS'); // Fallback to from address if no dedicated admin email
+            // Email (To admin address defined in mail config)
+            $adminEmail = config('mail.from.address'); // Fallback to from address if no dedicated admin email
             \Illuminate\Support\Facades\Mail::to($adminEmail)->send(new \App\Mail\NewRegistrationMail($registration));
             
         } catch (\Exception $e) {
