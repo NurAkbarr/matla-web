@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Backend;
 
 use App\Http\Controllers\Controller;
 use App\Models\InformasiPmb;
+use App\Services\ImageOptimizerService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -78,7 +79,7 @@ class InformasiPmbController extends Controller
             'image.max' => 'Ukuran gambar maksimal 5 MB.',
         ]);
 
-        $imagePath = $request->file('image')->store('', 'direct_informasi_pmb');
+        $imagePath = ImageOptimizerService::storeAsWebp($request->file('image'), 'direct_informasi_pmb', 1400, 84);
 
         InformasiPmb::create([
             'title' => $validated['title'],
@@ -131,7 +132,7 @@ class InformasiPmbController extends Controller
             if ($informasi->image && Storage::disk('direct_informasi_pmb')->exists($informasi->image)) {
                 Storage::disk('direct_informasi_pmb')->delete($informasi->image);
             }
-            $data['image'] = $request->file('image')->store('', 'direct_informasi_pmb');
+            $data['image'] = ImageOptimizerService::storeAsWebp($request->file('image'), 'direct_informasi_pmb', 1400, 84);
         }
 
         $informasi->update($data);

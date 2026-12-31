@@ -644,6 +644,7 @@
                         <img :src="item.image_url"
                              :alt="item.title"
                              loading="lazy"
+                             decoding="async"
                              class="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]">
 
                         <div class="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-900/65 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200" aria-hidden="true">

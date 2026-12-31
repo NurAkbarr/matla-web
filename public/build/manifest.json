@@ -8,13 +8,25 @@
     "src": "resources/css/app.css",
     "isEntry": true
   },
-  "resources/js/app.js": {
-    "file": "assets/app-C4cGZfDZ.js",
-    "name": "app",
-    "src": "resources/js/app.js",
+  "resources/js/admin-libs.js": {
+    "file": "assets/admin-libs-DP4o1jkz.js",
+    "name": "admin-libs",
+    "src": "resources/js/admin-libs.js",
     "isEntry": true,
     "css": [
-      "assets/app-BSxcChcp.css"
+      "assets/admin-libs-BSxcChcp.css"
     ]
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-hLNWljrJ.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true
+  },
+  "resources/js/qrcode-lib.js": {
+    "file": "assets/qrcode-lib-C2feOWH3.js",
+    "name": "qrcode-lib",
+    "src": "resources/js/qrcode-lib.js",
+    "isEntry": true
   }
 }

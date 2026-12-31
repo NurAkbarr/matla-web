@@ -11,7 +11,7 @@ class InformasiController extends Controller
 {
     public function programStudi()
     {
-        $programStudis = ProgramStudi::active()->get();
+        $programStudis = ProgramStudi::cachedActive();
         return view('informasi.program-studi', compact('programStudis'));
     }
 

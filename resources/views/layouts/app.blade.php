@@ -14,7 +14,7 @@
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Montserrat:ital,wght@0,100..900;1,100..900&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500;700&family=Amiri:wght@700&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Montserrat:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&family=Amiri:wght@700&display=swap" rel="stylesheet">
 
         <!-- Alpine.js -->
 
@@ -266,7 +266,7 @@
                     <!-- Column 1: Tentang -->
                     <div>
                         <a href="#beranda" class="flex items-center space-x-2 mb-4">
-                            <img src="{{ asset('assets/logo.png') }}" alt="MATLA Logo" class="h-8 w-auto">
+                            <img src="{{ asset('assets/logo.png') }}" alt="MATLA Logo" loading="lazy" decoding="async" class="h-8 w-auto">
                             <span class="text-xl font-bold text-primary-dark tracking-wide uppercase">MATLA</span>
                         </a>
                         <p class="text-sm font-bold text-[#1F2937] mb-3 leading-snug">

@@ -1,7 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Artisan;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\FileProxyController;
 use App\Http\Controllers\InformasiController;
 use App\Http\Controllers\PmbController;
 use App\Http\Controllers\KontakController;
@@ -12,32 +13,7 @@ use App\Http\Controllers\Backend\ProgramStudiController;
 use App\Http\Controllers\Backend\AffiliateController;
 use App\Http\Controllers\Backend\ClassGroupController;
 
-Route::get('/', function () {
-    $pmb_end_date = \App\Models\Setting::get_value('pmb_end_date', date('Y-m-d\TH:i:s', strtotime('+30 days')));
-    
-    // Auto turn off popup if PMB ended
-    if (strtotime($pmb_end_date) < time()) {
-        if (\App\Models\Setting::get_value('pmb_auto_off_handled', '0') == '0') {
-            \App\Models\Setting::set_value('show_brosur_popup', '0', 'boolean');
-            \App\Models\Setting::set_value('pmb_auto_off_handled', '1', 'boolean');
-        }
-    }
-
-    $brosurs = \App\Models\BrosurPmb::orderBy('order')->get();
-    
-    // Safety check agar tidak crash kalau belum migrate
-    try {
-        $quickInfos = \App\Models\QuickInfo::where('is_active', true)->orderBy('order', 'asc')->get();
-        $instagramPosts = \App\Models\InstagramPost::where('is_active', true)->orderBy('order', 'asc')->take(9)->get();
-        $featuredQuiz = \App\Models\PromoQuiz::getLandingFeatured();
-    } catch (\Exception $e) {
-        $quickInfos = collect();
-        $instagramPosts = collect();
-        $featuredQuiz = null;
-    }
-
-    return view('welcome', compact('brosurs', 'quickInfos', 'instagramPosts', 'featuredQuiz'));
-});
+Route::get('/', [HomeController::class, 'index']);
 
 // Authentication
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
@@ -67,13 +43,9 @@ Route::post('/quiz/{slug}/submit', [\App\Http\Controllers\PromoQuizController::c
 Route::get('/quiz/{slug}/hasil/{token}', [\App\Http\Controllers\PromoQuizController::class, 'result'])->name('quiz.result');
 
 // ===== KTM Public Route (QR Scan) =====
-Route::get('/p/{qr_token}', function ($qr_token) {
-    $user = \App\Models\User::where('qr_token', $qr_token)
-        ->where('role', 'mahasiswa')
-        ->with(['profil', 'skills', 'portofolio'])
-        ->firstOrFail();
-    return view('mahasiswa.ktm.public', compact('user'));
-})->middleware('throttle:60,1')->name('ktm.public');
+Route::get('/p/{qr_token}', [\App\Http\Controllers\Mahasiswa\KtmController::class, 'publicShow'])
+    ->middleware('throttle:60,1')
+    ->name('ktm.public');
 
 /*
 |--------------------------------------------------------------------------
@@ -88,45 +60,29 @@ Route::get('/p/{qr_token}', function ($qr_token) {
 |
 */
 Route::middleware(['auth', 'role:super_admin', 'maintenance.gate'])->prefix('_maintenance')->group(function () {
-    Route::post('/migrate', function () {
-        Artisan::call('migrate', ['--force' => true]);
-        return back()->with('success', 'Migration berhasil dijalankan.');
-    })->middleware('throttle:5,1')->name('maintenance.migrate');
+    Route::post('/migrate', [\App\Http\Controllers\Backend\MaintenanceController::class, 'migrate'])
+        ->middleware('throttle:5,1')
+        ->name('maintenance.migrate');
 
-    Route::post('/clear-cache', function () {
-        \Illuminate\Support\Facades\Artisan::call('optimize:clear');
-        return back()->with('success', 'Cache berhasil dibersihkan.');
-    })->middleware('throttle:5,1')->name('maintenance.clear_cache');
+    Route::post('/optimize', [\App\Http\Controllers\Backend\MaintenanceController::class, 'optimize'])
+        ->middleware('throttle:5,1')
+        ->name('maintenance.optimize');
 
-    Route::post('/fix-qr-tokens', function () {
-        $users = \App\Models\User::where('role', 'mahasiswa')->get();
-        $count = 0;
-        foreach ($users as $user) {
-            if (empty($user->qr_token) || strlen($user->qr_token) < 30) {
-                $user->qr_token = (string) \Illuminate\Support\Str::uuid();
-                $user->save();
-                $count++;
-            }
-        }
-        return back()->with('success', "Berhasil men-generate QR Token untuk $count mahasiswa lama!");
-    })->middleware('throttle:5,1')->name('maintenance.fix_qr_tokens');
+    Route::post('/clear-cache', [\App\Http\Controllers\Backend\MaintenanceController::class, 'clearCache'])
+        ->middleware('throttle:5,1')
+        ->name('maintenance.clear_cache');
 
-    Route::post('/git-reset', function () {
-        try {
-            // Kita coba buang perubahan lokal yang bikin bentrok
-            shell_exec('git reset --hard HEAD 2>&1');
-            return back()->with('success', "Perubahan lokal di server berhasil dibuang. Sekarang silakan coba PUSH/DEPLOY lagi dari cPanel!");
-        } catch (\Exception $e) {
-            return back()->with('error', "Gagal melakukan reset: " . $e->getMessage());
-        }
-    })->middleware('throttle:5,1')->name('maintenance.git_reset');
+    Route::post('/fix-qr-tokens', [\App\Http\Controllers\Backend\MaintenanceController::class, 'fixQrTokens'])
+        ->middleware('throttle:5,1')
+        ->name('maintenance.fix_qr_tokens');
 
-    Route::post('/clear-server-cache', function () {
-        \Illuminate\Support\Facades\Artisan::call('view:clear');
-        \Illuminate\Support\Facades\Artisan::call('cache:clear');
-        \Illuminate\Support\Facades\Artisan::call('config:clear');
-        return back()->with('success', 'Server cache (view/cache/config) berhasil dibersihkan.');
-    })->middleware('throttle:5,1')->name('maintenance.clear_server_cache');
+    Route::post('/git-reset', [\App\Http\Controllers\Backend\MaintenanceController::class, 'gitReset'])
+        ->middleware('throttle:5,1')
+        ->name('maintenance.git_reset');
+
+    Route::post('/clear-server-cache', [\App\Http\Controllers\Backend\MaintenanceController::class, 'clearServerCache'])
+        ->middleware('throttle:5,1')
+        ->name('maintenance.clear_server_cache');
 
     Route::post('/read-logs', [\App\Http\Controllers\Backend\MaintenanceController::class, 'readLogs'])
         ->middleware('throttle:15,1')
@@ -139,140 +95,19 @@ Route::middleware(['auth', 'role:super_admin', 'maintenance.gate'])->prefix('_ma
 
 // ===== FALLBACK ROUTE: Jika Symlink Gagal, Laravel yang akan mengirimkan gambarnya =====
 // Jalur Khusus Foto (Bypass Symlink cPanel yang sering rusak)
-Route::get('/_foto/{path}', function ($path) {
-    $baseDir = realpath(storage_path('app/public'));
-    if ($baseDir === false) {
-        abort(404);
-    }
-    $baseDirWithSep = rtrim($baseDir, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
-    $fullPath = realpath($baseDirWithSep . $path);
-
-    // Pastikan path yang diselesaikan secara absolut berada di dalam direktori storage/app/public/
-    if ($fullPath === false || !str_starts_with($fullPath, $baseDirWithSep) || !is_file($fullPath)) {
-        abort(404);
-    }
-
-    // Normalisasi relative path setelah realpath() agar tidak bisa di-bypass dengan ./ atau ../
-    $relativePath = str_replace('\\', '/', substr($fullPath, strlen($baseDirWithSep)));
-
-    // Security Check: Lindungi bukti pembayaran PMB dari akses publik
-    if (str_starts_with($relativePath, 'pmb_payments/')) {
-        $user = auth()->user();
-        if (!$user || !in_array($user->role, ['super_admin', 'admin', 'dosen'], true)) {
-            abort(403, 'Akses tidak sah untuk file pembayaran ini.');
-        }
-    }
-
-    // Security Check: Lindungi bukti pembayaran mahasiswa & salinan kwitansi dari akses publik
-    if (str_starts_with($relativePath, 'pembayaran/') || str_starts_with($relativePath, 'kwitansi/')) {
-        $user = auth()->user();
-        if (!$user || !in_array($user->role, ['super_admin', 'admin', 'keuangan'], true)) {
-            abort(403, 'Akses tidak sah untuk file keuangan ini.');
-        }
-    }
-
-    return response()->file($fullPath);
-})->where('path', '.*')->name('foto.bypass');
+Route::get('/_foto/{path}', [FileProxyController::class, 'foto'])
+    ->where('path', '.*')
+    ->name('foto.bypass');
 
 // ===== Google Drive File Download Route (Tugas Mahasiswa) =====
-Route::get('/_tugas/{path}', function ($path) {
-    $path = urldecode($path);
-    if (!auth()->check()) {
-        abort(403, 'Unauthorized');
-    }
-
-    $submission = \App\Models\AssignmentSubmission::with('assignment')->where('submitted_file_path', $path)->first();
-    if (!$submission) {
-        abort(404, 'Data submission tidak ditemukan.');
-    }
-
-    $user = auth()->user();
-    $isAuthorized = false;
-
-    if (in_array($user->role, ['super_admin', 'admin'], true)) {
-        $isAuthorized = true;
-    } elseif ($user->role === 'mahasiswa') {
-        $isAuthorized = ((int) $submission->student_id === (int) $user->id);
-    } elseif ($user->role === 'dosen') {
-        $assignment = $submission->assignment;
-        if ($assignment) {
-            $isOwner = ((int) $assignment->created_by === (int) $user->id);
-            $teachesCourse = $assignment->mata_kuliah_id
-                && $user->taughtSchedules()->where('mata_kuliah_id', $assignment->mata_kuliah_id)->exists();
-            $isAuthorized = ($isOwner || $teachesCourse);
-        }
-    }
-
-    if (!$isAuthorized) {
-        abort(403, 'Akses ditolak.');
-    }
-
-    $disk = \Illuminate\Support\Facades\Storage::disk('google');
-    if (!$disk->exists($path)) {
-        abort(404, 'File tidak ditemukan di Google Drive.');
-    }
-
-    try {
-        $mimeType = $disk->mimeType($path) ?: 'application/octet-stream';
-        $safeFileName = str_replace(['"', "\r", "\n", '/', '\\'], '_', basename($path));
-
-        return response($disk->get($path))
-            ->header('Content-Type', $mimeType)
-            ->header('Content-Disposition', 'inline; filename="' . $safeFileName . '"');
-    } catch (\Exception $e) {
-        \Illuminate\Support\Facades\Log::error('Drive download error: ' . $e->getMessage(), ['exception' => $e]);
-        abort(500, 'Gagal mengunduh file dari Google Drive.');
-    }
-})->where('path', '.*')->name('tugas.download');
+Route::get('/_tugas/{path}', [FileProxyController::class, 'tugas'])
+    ->where('path', '.*')
+    ->name('tugas.download');
 
 // ===== Google Drive File Download Route (Lampiran Soal Tugas) =====
-Route::get('/_soal/{path}', function ($path) {
-    $path = urldecode($path);
-    if (!auth()->check()) {
-        abort(403, 'Unauthorized');
-    }
-
-    $assignment = \App\Models\Assignment::with('classGroup')->where('file_path', $path)->first();
-    if (!$assignment) {
-        abort(404, 'Data tugas tidak ditemukan.');
-    }
-
-    $user = auth()->user();
-    $isAuthorized = false;
-
-    if (in_array($user->role, ['super_admin', 'admin'], true)) {
-        $isAuthorized = true;
-    } elseif ($user->role === 'mahasiswa') {
-        $isAuthorized = $assignment->classGroup
-            && $assignment->classGroup->students()->where('users.id', $user->id)->exists();
-    } elseif ($user->role === 'dosen') {
-        $isOwner = ((int) $assignment->created_by === (int) $user->id);
-        $teachesCourse = $assignment->mata_kuliah_id
-            && $user->taughtSchedules()->where('mata_kuliah_id', $assignment->mata_kuliah_id)->exists();
-        $isAuthorized = ($isOwner || $teachesCourse);
-    }
-
-    if (!$isAuthorized) {
-        abort(403, 'Akses ditolak.');
-    }
-
-    $disk = \Illuminate\Support\Facades\Storage::disk('google');
-    if (!$disk->exists($path)) {
-        abort(404, 'File tidak ditemukan di Google Drive.');
-    }
-
-    try {
-        $mimeType = $disk->mimeType($path) ?: 'application/octet-stream';
-        $safeFileName = str_replace(['"', "\r", "\n", '/', '\\'], '_', basename($path));
-
-        return response($disk->get($path))
-            ->header('Content-Type', $mimeType)
-            ->header('Content-Disposition', 'inline; filename="' . $safeFileName . '"');
-    } catch (\Exception $e) {
-        \Illuminate\Support\Facades\Log::error('Drive download error: ' . $e->getMessage(), ['exception' => $e]);
-        abort(500, 'Gagal mengunduh file dari Google Drive.');
-    }
-})->where('path', '.*')->name('assignment.download');
+Route::get('/_soal/{path}', [FileProxyController::class, 'soal'])
+    ->where('path', '.*')
+    ->name('assignment.download');
 
 // Deprecated (keamanan): jangan expose endpoint maintenance via GET/public.
 
@@ -324,11 +159,8 @@ Route::prefix('backend')->name('backend.')->middleware('auth')->group(function (
         Route::get('/admin/users/{user}', [\App\Http\Controllers\Backend\UserController::class, 'show'])->name('admin.users.show');
         
         // Admin KTM View Route
-        Route::get('/admin/users/{user}/ktm', function (\App\Models\User $user) {
-            if ($user->role !== 'mahasiswa') abort(404);
-            $user->load(['profil', 'skills', 'portofolio']);
-            return view('mahasiswa.ktm.show', compact('user'));
-        })->name('admin.users.ktm');
+        Route::get('/admin/users/{user}/ktm', [\App\Http\Controllers\Backend\UserController::class, 'ktm'])
+            ->name('admin.users.ktm');
 
         Route::get('/admin/users/{user}/edit', [\App\Http\Controllers\Backend\UserController::class, 'edit'])->name('admin.users.edit');
         Route::put('/admin/users/{user}', [\App\Http\Controllers\Backend\UserController::class, 'update'])->name('admin.users.update');
@@ -361,9 +193,8 @@ Route::prefix('backend')->name('backend.')->middleware('auth')->group(function (
         Route::delete('/admin/mata-kuliah/{mata_kuliah}', [\App\Http\Controllers\Backend\MataKuliahController::class, 'destroy'])->name('admin.mata-kuliah.destroy');
 
         // API Local for dependent dropdowns
-        Route::get('/api/mata-kuliah-by-prodi', function(Request $request) {
-            return \App\Models\MataKuliah::where('program_studi_id', $request->prodi_id)->get();
-        })->name('api.mata-kuliah.by-prodi');
+        Route::get('/api/mata-kuliah-by-prodi', [\App\Http\Controllers\Backend\MataKuliahController::class, 'byProdi'])
+            ->name('api.mata-kuliah.by-prodi');
 
         // Kelompok Kelas Management
         Route::get('/admin/kelompok-kelas', [ClassGroupController::class, 'index'])->name('admin.kelompok-kelas.index');

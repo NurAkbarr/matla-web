@@ -7,7 +7,9 @@ export default defineConfig({
         laravel({
             input: [
                 'resources/css/app.css',
-                'resources/js/app.js'
+                'resources/js/app.js',
+                'resources/js/admin-libs.js',
+                'resources/js/qrcode-lib.js',
             ],
             refresh: true,
         }),

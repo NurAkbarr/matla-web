@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Backend;
 use App\Http\Controllers\Controller;
 use App\Models\BlogCategory;
 use App\Models\BlogPost;
+use App\Services\ImageOptimizerService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -87,7 +88,7 @@ class BlogPostController extends Controller
 
         $thumbnailPath = null;
         if ($request->hasFile('thumbnail')) {
-            $thumbnailPath = $request->file('thumbnail')->store('', 'direct_blog');
+            $thumbnailPath = ImageOptimizerService::storeAsWebp($request->file('thumbnail'), 'direct_blog', 1400, 84);
         }
 
         $isPublished = $request->has('is_published');
@@ -185,7 +186,7 @@ class BlogPostController extends Controller
             if ($blog->thumbnail && Storage::disk('direct_blog')->exists($blog->thumbnail)) {
                 Storage::disk('direct_blog')->delete($blog->thumbnail);
             }
-            $data['thumbnail'] = $request->file('thumbnail')->store('', 'direct_blog');
+            $data['thumbnail'] = ImageOptimizerService::storeAsWebp($request->file('thumbnail'), 'direct_blog', 1400, 84);
         }
 
         $blog->update($data);

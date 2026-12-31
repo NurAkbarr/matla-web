@@ -28,6 +28,12 @@ class PromoQuizQuestion extends Model
         'sort_order' => 'integer',
     ];
 
+    protected static function booted(): void
+    {
+        static::saved(fn () => PromoQuiz::clearLandingCache());
+        static::deleted(fn () => PromoQuiz::clearLandingCache());
+    }
+
     public function quiz(): BelongsTo
     {
         return $this->belongsTo(PromoQuiz::class, 'promo_quiz_id');

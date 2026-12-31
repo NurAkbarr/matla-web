@@ -189,4 +189,9 @@ class MataKuliahController extends Controller
         $mataKuliah->delete();
         return redirect()->route('backend.admin.mata-kuliah.index')->with('success', 'Mata Kuliah berhasil dihapus.');
     }
+
+    public function byProdi(Request $request)
+    {
+        return \App\Models\MataKuliah::where('program_studi_id', $request->prodi_id)->get();
+    }
 }

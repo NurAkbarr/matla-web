@@ -14,6 +14,11 @@
     ];
     $logEntries = $logEntries ?? null;
     $logFilter = $logFilter ?? 'all';
+    $cacheStatus = $cacheStatus ?? [
+        'config_cached' => app()->configurationIsCached(),
+        'routes_cached' => app()->routesAreCached(),
+        'views_cached_count' => count(glob(storage_path('framework/views/*.php')) ?: []),
+    ];
 @endphp
 
 <div class="max-w-4xl space-y-5">
@@ -54,7 +59,43 @@
             </form>
         </div>
 
-        {{-- 2. CLEAR CACHE --}}
+        {{-- 2. OPTIMIZE CACHE --}}
+        <div class="p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                    <h2 class="text-[14px] font-semibold text-[#111915]">Optimize Cache (Produksi)</h2>
+                    <p class="text-[12.5px] text-[#5F7068] mt-1">
+                        Menjalankan <code class="px-1.5 py-0.5 bg-[#F2F5F3] border border-[#DCE2DF] rounded text-[11.5px] font-mono text-[#111915]">config:cache</code>,
+                        <code class="px-1.5 py-0.5 bg-[#F2F5F3] border border-[#DCE2DF] rounded text-[11.5px] font-mono text-[#111915]">route:cache</code>, dan
+                        <code class="px-1.5 py-0.5 bg-[#F2F5F3] border border-[#DCE2DF] rounded text-[11.5px] font-mono text-[#111915]">view:cache</code>
+                        agar Laravel tidak membaca ulang file konfigurasi, route, dan Blade di setiap request.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                    <span class="ui-badge {{ $cacheStatus['config_cached'] ? 'ui-badge-success' : 'ui-badge-neutral' }}">
+                        Config: {{ $cacheStatus['config_cached'] ? 'Cached' : 'Off' }}
+                    </span>
+                    <span class="ui-badge {{ $cacheStatus['routes_cached'] ? 'ui-badge-success' : 'ui-badge-neutral' }}">
+                        Route: {{ $cacheStatus['routes_cached'] ? 'Cached' : 'Off' }}
+                    </span>
+                    <span class="ui-badge {{ $cacheStatus['views_cached_count'] > 0 ? 'ui-badge-success' : 'ui-badge-neutral' }} tabular-nums">
+                        View: {{ $cacheStatus['views_cached_count'] }} file
+                    </span>
+                </div>
+            </div>
+            <form method="POST" action="{{ route('maintenance.optimize') }}" id="form-optimize" class="mt-3.5 flex flex-col sm:flex-row gap-2.5 sm:items-end">
+                @csrf
+                <div class="flex-1">
+                    <label class="block text-[11.5px] font-semibold text-[#43524B] mb-1">Maintenance Token</label>
+                    <input type="password" name="token" autocomplete="off" required placeholder="Isi MAINTENANCE_TOKEN" class="admin-input w-full px-3">
+                </div>
+                <button type="button" onclick="handleMaintenance('form-optimize', 'Aktifkan cache produksi (Config, Route, View) sekarang?')" class="admin-btn-primary h-[34px]">
+                    Jalankan Optimize Cache
+                </button>
+            </form>
+        </div>
+
+        {{-- 3. CLEAR CACHE --}}
         <div class="p-5">
             <h2 class="text-[14px] font-semibold text-[#111915]">Clear Cache</h2>
             <p class="text-[12.5px] text-[#5F7068] mt-1">
@@ -72,7 +113,7 @@
             </form>
         </div>
 
-        {{-- 3. GIT REPAIR --}}
+        {{-- 4. GIT REPAIR --}}
         <div class="p-5">
             <h2 class="text-[14px] font-semibold text-[#111915]">Git Repair (Discard Server Changes)</h2>
             <p class="text-[12.5px] text-[#5F7068] mt-1">

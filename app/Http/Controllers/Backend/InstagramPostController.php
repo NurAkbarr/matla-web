@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Backend;
 
 use App\Http\Controllers\Controller;
 use App\Models\InstagramPost;
+use App\Services\ImageOptimizerService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -41,7 +42,7 @@ class InstagramPostController extends Controller
             'order'           => 'nullable|integer',
         ]);
 
-        $imagePath = $request->file('image')->store('', 'direct_instagram');
+        $imagePath = ImageOptimizerService::storeAsWebp($request->file('image'), 'direct_instagram', 800, 82);
         $shortcode = $this->extractShortcode($request->instagram_link);
 
         InstagramPost::create([
@@ -97,7 +98,7 @@ class InstagramPostController extends Controller
             if ($instagram_post->image) {
                 Storage::disk('direct_instagram')->delete($instagram_post->image);
             }
-            $data['image'] = $request->file('image')->store('', 'direct_instagram');
+            $data['image'] = ImageOptimizerService::storeAsWebp($request->file('image'), 'direct_instagram', 800, 82);
         }
 
         $instagram_post->update($data);

@@ -117,6 +117,8 @@ class AdminPromoQuizController extends Controller
             ]);
         });
 
+        PromoQuiz::clearLandingCache();
+
         return redirect()
             ->route('backend.admin.promo-quiz.questions', $quiz)
             ->with('success', 'Quiz berhasil dibuat. Silakan tambahkan soal-soalnya di bawah ini.');
@@ -178,6 +180,8 @@ class AdminPromoQuizController extends Controller
             ]);
         });
 
+        PromoQuiz::clearLandingCache();
+
         return redirect()
             ->route('backend.admin.promo-quiz.index')
             ->with('success', 'Perubahan quiz berhasil disimpan.');
@@ -208,6 +212,8 @@ class AdminPromoQuizController extends Controller
                 'is_active' => true,
             ]);
         });
+
+        PromoQuiz::clearLandingCache();
 
         return back()->with('success', "Quiz \"{$quiz->title}\" ditetapkan sebagai quiz utama di Landing Page.");
     }

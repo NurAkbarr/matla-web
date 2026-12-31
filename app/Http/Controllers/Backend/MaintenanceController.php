@@ -3,7 +3,11 @@
 namespace App\Http\Controllers\Backend;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class MaintenanceController extends Controller
 {
@@ -14,6 +18,7 @@ class MaintenanceController extends Controller
     {
         return view('backend.admin.maintenance', [
             'logMeta' => $this->getLogMeta(),
+            'cacheStatus' => $this->getCacheStatus(),
             'logEntries' => null,
             'logFilter' => 'all',
         ]);
@@ -30,9 +35,113 @@ class MaintenanceController extends Controller
 
         return view('backend.admin.maintenance', [
             'logMeta' => $logMeta,
+            'cacheStatus' => $this->getCacheStatus(),
             'logEntries' => $entries,
             'logFilter' => $filter,
         ]);
+    }
+
+    public function migrate()
+    {
+        Artisan::call('migrate', ['--force' => true]);
+
+        return back()->with('success', 'Migration berhasil dijalankan.');
+    }
+
+    public function clearCache()
+    {
+        Artisan::call('optimize:clear');
+
+        return back()->with('success', 'Cache berhasil dibersihkan.');
+    }
+
+    public function optimize()
+    {
+        $succeeded = [];
+        $failed = [];
+
+        if (app()->configurationIsCached()) {
+            try {
+                Artisan::call('config:clear');
+            } catch (\Throwable $e) {
+                Log::warning('Maintenance optimize config:clear gagal: ' . $e->getMessage(), ['exception' => $e]);
+            }
+        }
+
+        $commands = [
+            'Config' => 'config:cache',
+            'Route' => 'route:cache',
+            'View' => 'view:cache',
+        ];
+
+        foreach ($commands as $label => $command) {
+            try {
+                Artisan::call($command);
+                $succeeded[] = $label;
+            } catch (\Throwable $e) {
+                Log::warning("Maintenance optimize {$command} gagal: " . $e->getMessage(), ['exception' => $e]);
+                $failed[] = "{$label}: " . $e->getMessage();
+            }
+        }
+
+        if (empty($failed)) {
+            return back()->with('success', 'Optimize Cache berhasil dijalankan (Config, Route, dan View sudah di-cache).');
+        }
+
+        $message = 'Sebagian Optimize Cache gagal.';
+        if (!empty($succeeded)) {
+            $message .= ' Berhasil: ' . implode(', ', $succeeded) . '.';
+        }
+        $message .= ' Gagal: ' . implode(' | ', $failed);
+
+        return back()->with('error', $message);
+    }
+
+    public function fixQrTokens()
+    {
+        $users = User::where('role', 'mahasiswa')->get();
+        $count = 0;
+        foreach ($users as $user) {
+            if (empty($user->qr_token) || strlen($user->qr_token) < 30) {
+                $user->qr_token = (string) Str::uuid();
+                $user->save();
+                $count++;
+            }
+        }
+
+        return back()->with('success', "Berhasil men-generate QR Token untuk $count mahasiswa lama!");
+    }
+
+    public function gitReset()
+    {
+        try {
+            shell_exec('git reset --hard HEAD 2>&1');
+
+            return back()->with('success', 'Perubahan lokal di server berhasil dibuang. Sekarang silakan coba PUSH/DEPLOY lagi dari cPanel!');
+        } catch (\Exception $e) {
+            return back()->with('error', 'Gagal melakukan reset: ' . $e->getMessage());
+        }
+    }
+
+    public function clearServerCache()
+    {
+        Artisan::call('view:clear');
+        Artisan::call('cache:clear');
+        Artisan::call('config:clear');
+
+        return back()->with('success', 'Server cache (view/cache/config) berhasil dibersihkan.');
+    }
+
+    /**
+     * @return array{config_cached: bool, routes_cached: bool, views_cached_count: int}
+     */
+    private function getCacheStatus(): array
+    {
+        return [
+            'config_cached' => app()->configurationIsCached(),
+            'routes_cached' => app()->routesAreCached(),
+            'views_cached_count' => count(glob(storage_path('framework/views/*.php')) ?: []),
+        ];
     }
 
     public function clearLogs()

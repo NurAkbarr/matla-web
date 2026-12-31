@@ -945,6 +945,8 @@
                 
                 <img src="{{ asset('instagram-posts/' . $post->image) }}" 
                      alt="{{ $post->title ?? 'Instagram Post' }}" 
+                     loading="lazy"
+                     decoding="async"
                      class="absolute inset-0 w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700">
 
                 {{-- Overlay Play Button (Center) for Videos --}}
@@ -1000,7 +1002,7 @@
                 {{-- Image Container --}}
                 <div class="bg-black rounded-2xl overflow-hidden shadow-2xl">
                     <div class="relative">
-                        <img id="ig-modal-img" src="" alt="" class="w-full max-h-[70vh] object-contain block">
+                        <img id="ig-modal-img" src="" alt="" loading="lazy" decoding="async" class="w-full max-h-[70vh] object-contain block">
 
                         {{-- Gradient overlay bottom --}}
                         <div class="absolute bottom-0 inset-x-0 h-24 bg-gradient-to-t from-black/60 to-transparent pointer-events-none"></div>
@@ -1086,7 +1088,7 @@
                 @foreach($brosurs as $brosur)
                 <div class="w-full flex-shrink-0">
                     <div class="relative rounded-lg overflow-hidden bg-gray-100">
-                        <img src="{{ asset('pmb-brosur/' . $brosur->image) }}" alt="Brosur" class="w-full h-auto max-h-[85vh] object-contain block mx-auto">
+                        <img src="{{ asset('pmb-brosur/' . $brosur->image) }}" alt="Brosur" loading="lazy" decoding="async" class="w-full h-auto max-h-[85vh] object-contain block mx-auto">
                     </div>
                 </div>
                 @endforeach

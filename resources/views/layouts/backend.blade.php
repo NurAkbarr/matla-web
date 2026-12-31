@@ -8,7 +8,7 @@
     <link rel="shortcut icon" type="image/png" href="{{ asset('assets/logo-bulat.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('assets/logo-bulat.png') }}">
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/admin-libs.js'])
 
     <style>
         [x-cloak] { display: none !important; }
@@ -358,8 +358,7 @@
         });
     </script>
 
-    {{-- Keep SweetAlert2 available for sub-pages using confirmDelete() --}}
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    {{-- SweetAlert2 is loaded via Vite admin-libs.js for sub-pages using confirmDelete() --}}
     <script>
         function confirmDelete(title = 'Apakah Anda yakin?', text = 'Data yang dihapus tidak dapat dikembalikan!') {
             return Swal.fire({

@@ -31,8 +31,8 @@ class PmbController extends Controller
             'pmb_status_link' => \App\Models\Setting::get_value('pmb_status_link', route('pmb.status')),
         ];
 
-        $brosurs = BrosurPmb::where('is_active', true)->orderBy('order')->get();
-        $informasiPmbs = InformasiPmb::active()->ordered()->get();
+        $brosurs = BrosurPmb::cachedActiveForPmb();
+        $informasiPmbs = InformasiPmb::cachedActiveForPmb();
 
         return view('pmb', compact('settings', 'brosurs', 'informasiPmbs'));
     }

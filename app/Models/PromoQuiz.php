@@ -6,12 +6,16 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class PromoQuiz extends Model
 {
     use HasFactory;
+
+    public const LANDING_CACHE_KEY = 'home_featured_promo_quiz';
+    public const TABLES_READY_CACHE_KEY = 'promo_quiz_tables_ready';
 
     protected $table = 'promo_quizzes';
 
@@ -33,12 +37,33 @@ class PromoQuiz extends Model
         'is_featured_home' => 'boolean',
     ];
 
+    protected static function booted(): void
+    {
+        static::saved(fn () => static::clearLandingCache());
+        static::deleted(fn () => static::clearLandingCache());
+    }
+
+    public static function clearLandingCache(): void
+    {
+        Cache::forget(self::LANDING_CACHE_KEY);
+    }
+
     public static function tablesReady(): bool
     {
         try {
-            return Schema::hasTable('promo_quizzes')
+            if (Cache::get(self::TABLES_READY_CACHE_KEY) === true) {
+                return true;
+            }
+
+            $ready = Schema::hasTable('promo_quizzes')
                 && Schema::hasTable('promo_quiz_questions')
                 && Schema::hasTable('promo_quiz_attempts');
+
+            if ($ready) {
+                Cache::put(self::TABLES_READY_CACHE_KEY, true, 3600);
+            }
+
+            return $ready;
         } catch (\Throwable $e) {
             return false;
         }
@@ -68,22 +93,38 @@ class PromoQuiz extends Model
             return null;
         }
 
-        $query = static::query()
-            ->where('is_active', true)
-            ->whereHas('questions')
-            ->withCount('questions')
-            ->with(['questions' => fn ($q) => $q->orderBy('sort_order')->orderBy('id')]);
+        $payload = Cache::remember(self::LANDING_CACHE_KEY, 1800, function () {
+            $query = static::query()
+                ->where('is_active', true)
+                ->whereHas('questions')
+                ->withCount('questions')
+                ->with(['questions' => fn ($q) => $q->orderBy('sort_order')->orderBy('id')]);
 
-        $featured = (clone $query)
-            ->where('is_featured_home', true)
-            ->latest('updated_at')
-            ->first();
+            $featured = (clone $query)
+                ->where('is_featured_home', true)
+                ->latest('updated_at')
+                ->first() ?? $query->latest('created_at')->first();
 
-        if ($featured) {
-            return $featured;
+            if (!$featured) {
+                return false;
+            }
+
+            return [
+                'quiz' => $featured->getRawOriginal(),
+                'questions_count' => (int) $featured->questions_count,
+                'questions' => $featured->questions->map->getRawOriginal()->all(),
+            ];
+        });
+
+        if (!is_array($payload) || empty($payload['quiz'])) {
+            return null;
         }
 
-        return $query->latest('created_at')->first();
+        $quiz = (new static())->newFromBuilder($payload['quiz']);
+        $quiz->setAttribute('questions_count', (int) ($payload['questions_count'] ?? 0));
+        $quiz->setRelation('questions', PromoQuizQuestion::hydrate($payload['questions'] ?? []));
+
+        return $quiz;
     }
 
     public function getDisplayTitleAttribute(): string

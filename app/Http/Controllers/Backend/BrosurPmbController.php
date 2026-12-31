@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Backend;
 
 use App\Http\Controllers\Controller;
 use App\Models\BrosurPmb;
+use App\Services\ImageOptimizerService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -40,7 +41,7 @@ class BrosurPmbController extends Controller
             'order' => 'integer',
         ]);
 
-        $imagePath = $request->file('image')->store('', 'direct_public');
+        $imagePath = ImageOptimizerService::storeAsWebp($request->file('image'), 'direct_public', 1400, 84);
 
         BrosurPmb::create([
             'title' => $request->title,
@@ -79,7 +80,7 @@ class BrosurPmbController extends Controller
             if ($brosur->image) {
                 Storage::disk('direct_public')->delete($brosur->image);
             }
-            $imagePath = $request->file('image')->store('', 'direct_public');
+            $imagePath = ImageOptimizerService::storeAsWebp($request->file('image'), 'direct_public', 1400, 84);
             $data['image'] = $imagePath;
             $data['file'] = $imagePath;
         }

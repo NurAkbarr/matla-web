@@ -318,4 +318,15 @@ class UserController extends Controller
 
         return redirect()->back()->with('success', count($ids) . ' pengguna berhasil dihapus massal.');
     }
+
+    public function ktm(User $user)
+    {
+        if ($user->role !== 'mahasiswa') {
+            abort(404);
+        }
+
+        $user->load(['profil', 'skills', 'portofolio']);
+
+        return view('mahasiswa.ktm.show', compact('user'));
+    }
 }

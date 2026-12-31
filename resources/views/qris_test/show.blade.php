@@ -224,6 +224,8 @@
     </div>
 </div>
 
+@push('scripts')
+@vite(['resources/js/qrcode-lib.js'])
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const qrisPayload = @js($transaction->qris_payload);
@@ -232,9 +234,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const totalLabel = @js('Rp ' . number_format($transaction->total_amount, 0, ',', '.'));
     const refCode = @js($transaction->reference_code);
     const canvas = document.getElementById('qris-dynamic-canvas');
+    let qrRendered = false;
 
     function renderQr() {
-        if (!window.QRCode || !canvas) return;
+        if (qrRendered || !window.QRCode || !canvas) return;
+        qrRendered = true;
         window.QRCode.toCanvas(canvas, qrisPayload, {
             width: 260,
             margin: 2,
@@ -246,6 +250,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (window.QRCode) {
         renderQr();
     } else {
+        window.addEventListener('qrcode:ready', renderQr);
         window.addEventListener('load', renderQr);
     }
 
@@ -318,4 +323,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 </script>
+@endpush
 @endsection
+
