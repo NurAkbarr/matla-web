@@ -35,6 +35,76 @@
         </div>
     @endif
 
+    @if(session('import_errors'))
+        <div class="px-4 py-3.5 rounded-[6px] bg-[#FEF2F2] border border-[#F5C2C2] text-[#B42318]">
+            <p class="text-[13px] font-semibold">Import Excel gagal. Tidak ada soal yang disimpan:</p>
+            <ul class="mt-1.5 list-disc pl-5 space-y-0.5 text-[12.5px]">
+                @foreach(session('import_errors') as $err)
+                    <li>{{ $err }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    {{-- Import Soal dari Excel --}}
+    <div class="admin-panel overflow-hidden" x-data="{ open: {{ ($questions->isEmpty() || session('import_errors') || $errors->has('excel_file')) ? 'true' : 'false' }}, mode: 'append' }">
+        <div class="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="min-w-0">
+                <h2 class="text-[14px] font-semibold text-[#111915]">Import Soal dari Excel</h2>
+                <p class="text-[12.5px] text-[#5F7068] mt-0.5">Unggah banyak soal sekaligus menggunakan template resmi (<code class="font-mono text-[11.5px]">.xlsx</code>, <code class="font-mono text-[11.5px]">.xls</code>, atau <code class="font-mono text-[11.5px]">.csv</code>, maks 5 MB).</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <a href="{{ route('backend.admin.promo-quiz.questions.template') }}" class="admin-btn-secondary h-[34px]">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+                    </svg>
+                    <span>Download Template (.xlsx)</span>
+                </a>
+                <button type="button" @click="open = !open" class="admin-btn-primary h-[34px]" x-text="open ? 'Tutup Form' : 'Upload Excel'"></button>
+            </div>
+        </div>
+
+        <div x-show="open" x-cloak class="px-5 py-4 border-t border-[#EAEFED] bg-[#FAFBFB] space-y-3.5">
+            <div class="text-[12px] text-[#43524B]">
+                <span class="font-semibold text-[#111915] mr-1.5">Urutan kolom baris 1:</span>
+                <div class="mt-1.5 flex flex-wrap gap-1.5">
+                    @foreach(['no_urut (opsional)', 'pertanyaan', 'opsi_a', 'opsi_b', 'opsi_c', 'opsi_d', 'kunci_jawaban (A-D)', 'pembahasan'] as $colLabel)
+                        <code class="px-2 py-0.5 rounded-[4px] bg-[#FFFFFF] border border-[#DCE2DF] text-[11.5px] font-mono text-[#111915]">{{ $colLabel }}</code>
+                    @endforeach
+                </div>
+            </div>
+
+            <form action="{{ route('backend.admin.promo-quiz.questions.import', $quiz) }}"
+                  method="POST"
+                  enctype="multipart/form-data"
+                  @submit="if (mode === 'replace' && !confirm('Mode ganti akan menghapus seluruh soal yang ada di quiz ini lalu menggantinya dengan isi file Excel. Lanjutkan?')) { $event.preventDefault(); }"
+                  class="grid grid-cols-1 md:grid-cols-12 gap-3 md:items-end">
+                @csrf
+                <div class="md:col-span-6">
+                    <label for="excel-file" class="block text-[12px] font-semibold text-[#43524B] mb-1">File Soal (.xlsx / .xls / .csv) <span class="text-[#B42318]">*</span></label>
+                    <input id="excel-file"
+                           type="file"
+                           name="excel_file"
+                           accept=".xlsx,.xls,.csv"
+                           required
+                           class="block w-full text-[12.5px] text-[#43524B] bg-[#FFFFFF] border border-[#CFD7D2] rounded-[6px] file:mr-3 file:py-1.5 file:px-3 file:border-0 file:border-r file:border-[#DCE2DF] file:bg-[#F2F5F3] file:text-[12px] file:font-semibold file:text-[#111915] hover:file:bg-[#EDF7F1] hover:file:text-[#0B4F30] cursor-pointer">
+                </div>
+
+                <div class="md:col-span-4">
+                    <label for="import-mode" class="block text-[12px] font-semibold text-[#43524B] mb-1">Mode Import</label>
+                    <select id="import-mode" name="import_mode" x-model="mode" class="admin-select w-full px-3">
+                        <option value="append">Tambahkan ke soal yang ada</option>
+                        <option value="replace">Ganti seluruh soal quiz ini</option>
+                    </select>
+                </div>
+
+                <div class="md:col-span-2">
+                    <button type="submit" class="admin-btn-primary w-full h-[34px]">Import Soal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_390px] gap-5 items-start">
         {{-- Left: Existing Questions List --}}
         <div class="admin-panel divide-y divide-[#EAEFED] overflow-hidden">

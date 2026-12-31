@@ -244,6 +244,7 @@ Route::prefix('backend')->name('backend.')->middleware('auth')->group(function (
         Route::prefix('admin/quiz')->name('admin.promo-quiz.')->group(function () {
             Route::get('/', [\App\Http\Controllers\Backend\AdminPromoQuizController::class, 'index'])->name('index');
             Route::get('/riwayat', [\App\Http\Controllers\Backend\AdminPromoQuizController::class, 'attempts'])->name('attempts');
+            Route::get('/template-soal', [\App\Http\Controllers\Backend\AdminPromoQuizController::class, 'downloadQuestionTemplate'])->name('questions.template');
             Route::get('/create', [\App\Http\Controllers\Backend\AdminPromoQuizController::class, 'create'])->name('create');
             Route::post('/', [\App\Http\Controllers\Backend\AdminPromoQuizController::class, 'store'])->name('store');
             Route::get('/{quiz}/edit', [\App\Http\Controllers\Backend\AdminPromoQuizController::class, 'edit'])->name('edit');
@@ -254,6 +255,7 @@ Route::prefix('backend')->name('backend.')->middleware('auth')->group(function (
 
             // Questions CRUD per Quiz
             Route::get('/{quiz}/questions', [\App\Http\Controllers\Backend\AdminPromoQuizController::class, 'questions'])->name('questions');
+            Route::post('/{quiz}/questions/import', [\App\Http\Controllers\Backend\AdminPromoQuizController::class, 'importQuestions'])->name('questions.import');
             Route::post('/{quiz}/questions', [\App\Http\Controllers\Backend\AdminPromoQuizController::class, 'storeQuestion'])->name('questions.store');
             Route::put('/{quiz}/questions/{question}', [\App\Http\Controllers\Backend\AdminPromoQuizController::class, 'updateQuestion'])->name('questions.update');
             Route::delete('/{quiz}/questions/{question}', [\App\Http\Controllers\Backend\AdminPromoQuizController::class, 'destroyQuestion'])->name('questions.destroy');

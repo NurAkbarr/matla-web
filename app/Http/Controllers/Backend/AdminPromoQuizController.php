@@ -6,10 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\PromoQuiz;
 use App\Models\PromoQuizAttempt;
 use App\Models\PromoQuizQuestion;
+use App\Services\PromoQuizExcelService;
 use App\Services\PromoQuizService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class AdminPromoQuizController extends Controller
 {
@@ -281,6 +284,99 @@ class AdminPromoQuizController extends Controller
         return redirect()
             ->route('backend.admin.promo-quiz.questions', $quiz)
             ->with('success', 'Soal berhasil dihapus.');
+    }
+
+    public function downloadQuestionTemplate(PromoQuizExcelService $excelService)
+    {
+        $spreadsheet = $excelService->buildTemplateSpreadsheet();
+
+        return response()->streamDownload(function () use ($spreadsheet) {
+            $writer = new Xlsx($spreadsheet);
+            $writer->save('php://output');
+        }, 'template-soal-quiz-matla.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
+    }
+
+    public function importQuestions(Request $request, PromoQuiz $quiz, PromoQuizExcelService $excelService)
+    {
+        $validated = $request->validate([
+            'excel_file' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:5120'],
+            'import_mode' => ['required', 'in:append,replace'],
+        ], [
+            'excel_file.required' => 'Pilih file Excel terlebih dahulu.',
+            'excel_file.mimes' => 'Format file harus .xlsx, .xls, atau .csv.',
+            'excel_file.max' => 'Ukuran file maksimal 5 MB.',
+        ]);
+
+        $mode = $validated['import_mode'];
+        $startingOrder = $mode === 'replace'
+            ? 1
+            : ((int) $quiz->questions()->max('sort_order')) + 1;
+
+        try {
+            $result = $excelService->parseAndValidate(
+                $request->file('excel_file')->getRealPath(),
+                $startingOrder
+            );
+        } catch (\Throwable $e) {
+            Log::warning('Gagal membaca file Excel import soal quiz: ' . $e->getMessage(), ['exception' => $e]);
+
+            return redirect()
+                ->route('backend.admin.promo-quiz.questions', $quiz)
+                ->with('import_errors', [
+                    'File tidak dapat dibaca. Pastikan formatnya benar (.xlsx, .xls, atau .csv) dan tidak terproteksi password.',
+                ]);
+        }
+
+        if (!empty($result['errors'])) {
+            $errors = $result['errors'];
+            if (count($errors) > 15) {
+                $remaining = count($errors) - 15;
+                $errors = array_slice($errors, 0, 15);
+                $errors[] = "Dan {$remaining} kesalahan lainnya. Perbaiki file lalu unggah ulang.";
+            }
+
+            return redirect()
+                ->route('backend.admin.promo-quiz.questions', $quiz)
+                ->with('import_errors', $errors);
+        }
+
+        $now = now();
+        $payloads = array_map(function (array $row) use ($quiz, $now) {
+            return [
+                'promo_quiz_id' => $quiz->id,
+                'question_text' => $row['question_text'],
+                'option_a' => $row['option_a'],
+                'option_b' => $row['option_b'],
+                'option_c' => $row['option_c'],
+                'option_d' => $row['option_d'],
+                'correct_option' => $row['correct_option'],
+                'explanation' => $row['explanation'],
+                'sort_order' => $row['sort_order'],
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+        }, $result['rows']);
+
+        DB::transaction(function () use ($quiz, $mode, $payloads) {
+            if ($mode === 'replace') {
+                $quiz->questions()->delete();
+            }
+
+            PromoQuizQuestion::insert($payloads);
+        });
+
+        PromoQuiz::clearLandingCache();
+
+        $count = count($payloads);
+        $message = $mode === 'replace'
+            ? "Berhasil mengganti seluruh soal dengan {$count} soal baru dari Excel."
+            : "Berhasil mengimpor {$count} soal baru dari Excel.";
+
+        return redirect()
+            ->route('backend.admin.promo-quiz.questions', $quiz)
+            ->with('success', $message);
     }
 
     public function attempts(Request $request)
